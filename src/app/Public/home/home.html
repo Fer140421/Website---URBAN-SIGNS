@@ -1,0 +1,80 @@
+<section id="inicio" class="relative h-screen flex items-center justify-center overflow-hidden">
+    <!-- Efectos de Partículas 3D -->
+    <div class="absolute inset-0">
+        <!-- Partículas flotantes -->
+        <div class="absolute top-1/4 left-1/4 w-4 h-4 bg-[#FFD000] rounded-full animate-float opacity-60"></div>
+        <div class="absolute top-3/4 right-1/3 w-3 h-3 bg-[#FFD000] rounded-full animate-float"
+            style="animation-delay: 1s; animation-duration: 8s;"></div>
+        <div class="absolute bottom-1/3 left-1/3 w-2 h-2 bg-[#FFD000] rounded-full animate-float"
+            style="animation-delay: 2s; animation-duration: 6s;"></div>
+
+        <!-- Gradientes animados -->
+        <div
+            class="absolute top-0 left-0 w-96 h-96 bg-gradient-to-br from-[#FFD000]/20 to-transparent rounded-full blur-3xl animate-pulse">
+        </div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-gradient-to-tl from-[#FFD000]/10 to-transparent rounded-full blur-3xl animate-pulse"
+            style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Grid 3D Interactivo -->
+    <div class="absolute inset-0 opacity-[0.03]">
+        <div class="w-full h-full transform-3d" style="
+        background-image: 
+          linear-gradient(rgba(255, 208, 0, 0.3) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 208, 0, 0.3) 1px, transparent 1px);
+        background-size: 60px 60px;
+        transform: perspective(1000px) rotateX(65deg) translateZ(0);
+      "></div>
+    </div>
+
+    <div class="relative z-10 text-center px-4 max-w-6xl" appScrollRevealDirective>
+        <!-- Logo Principal con Efecto Neon -->
+        <div class="relative mb-8 perspective-3d">
+            <div class="text-7xl md:text-9xl font-black tracking-tighter leading-none transform-3d">
+                <span class="text-[#FFD000] drop-shadow-[0_0_30px_rgba(255,208,0,0.5)]">URBAN</span>
+                <span class="text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.3)] block md:inline">SIGNS</span>
+            </div>
+            <!-- Efecto de resplandor -->
+            <div
+                class="absolute -inset-8 bg-gradient-to-r from-[#FFD000] to-transparent opacity-10 blur-3xl rounded-full -z-10 animate-glow">
+            </div>
+        </div>
+
+        <p class="text-2xl md:text-3xl mb-12 opacity-90 font-light max-w-3xl mx-auto leading-relaxed">
+            Transformamos <span class="text-[#FFD000] font-semibold">ideas creativas</span> en experiencias visuales
+            impactantes desde 2010
+        </p>
+
+        <!-- Stats en Tiempo Real -->
+        <div class="grid grid-cols-3 gap-8 max-w-2xl mx-auto">
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold text-[#FFD000] mb-2">13+</div>
+                <div class="text-sm opacity-80">Años de Experiencia</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold text-[#FFD000] mb-2">500+</div>
+                <div class="text-sm opacity-80">Proyectos Completados</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold text-[#FFD000] mb-2">98%</div>
+                <div class="text-sm opacity-80">Clientes Satisfechos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator Mejorado -->
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+        <div class="flex flex-col items-center gap-2">
+            <span class="text-sm text-[#FFD000] opacity-80">Desplazar</span>
+            <div class="w-6 h-10 border-2 border-[#FFD000] rounded-full flex justify-center relative">
+                <div class="w-1 h-3 bg-[#FFD000] rounded-full mt-2 animate-bounce absolute"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<app-about></app-about>
+
+<app-servicios></app-servicios>
+
+<app-portfolio></app-portfolio>

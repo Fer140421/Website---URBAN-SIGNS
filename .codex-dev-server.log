@@ -1,0 +1,450 @@
+
+> landing-page-us@0.0.0 start
+> ng serve --host 127.0.0.1
+
+[33m❯[39m Building...
+[32m✔[39m Building...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m            [2m | [22m [36m62.39 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m              [2m | [22m  [36m3.98 kB[39m[2m | [22m
+[32mchunk-SG2LYVAH.js[39m   [2m | [22m[2m-[22m                 [2m | [22m[36m894 bytes[39m[2m | [22m
+[32mpolyfills.js[39m        [2m | [22m[2mpolyfills[22m         [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m     [2m | [22m [1m67.35 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-6PHVXUBI.js[39m   [2m | [22m[2mregister[22m          [2m | [22m [36m78.81 kB[39m[2m | [22m
+[32mchunk-EHF2KLHG.js[39m   [2m | [22m[2mhome[22m              [2m | [22m [36m69.05 kB[39m[2m | [22m
+[32mchunk-5VTJGNVD.js[39m   [2m | [22m[2mlanding[22m           [2m | [22m [36m40.34 kB[39m[2m | [22m
+[32mchunk-SEQ4GXOK.js[39m   [2m | [22m[2mlogin[22m             [2m | [22m [36m27.87 kB[39m[2m | [22m
+[32mchunk-SZFV2CCN.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m3.14 kB[39m[2m | [22m
+[32mchunk-GFVGLVWP.js[39m   [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.06 kB[39m[2m | [22m
+[32mchunk-RELC27AC.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m1.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m       [2m | [22m  [36m5.31 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m            [2m | [22m  [36m1.79 kB[39m[2m | [22m
+[32mchunk-VI6KR4OF.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m928 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m  [2m | [22m[36m266 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-CUHGP4Z4.mjs[39m  [2m | [22m[2mregister[22m          [2m | [22m [36m78.85 kB[39m[2m | [22m
+[32mchunk-ULOV4FTV.mjs[39m  [2m | [22m[2mhome[22m              [2m | [22m [36m69.08 kB[39m[2m | [22m
+[32mchunk-CEKUY5FB.mjs[39m  [2m | [22m[2mlanding[22m           [2m | [22m [36m40.38 kB[39m[2m | [22m
+[32mchunk-HIT4KLRT.mjs[39m  [2m | [22m[2mlogin[22m             [2m | [22m [36m27.91 kB[39m[2m | [22m
+[32mchunk-WE526KXO.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m3.18 kB[39m[2m | [22m
+[32mchunk-A2O55OLC.mjs[39m  [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.10 kB[39m[2m | [22m
+[32mchunk-HEISZJZW.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m1.71 kB[39m[2m | [22m
+
+Application bundle generation complete. [3.546 seconds] - 2026-08-15T04:03:16.774Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m4200[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m     [2m | [22m[36m62.43 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m3.98 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-VVAGXR67.js[39m  [2m | [22m[2mlanding[22m    [2m | [22m[36m40.34 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m5.31 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-7YOOE5EV.mjs[39m [2m | [22m[2mlanding[22m    [2m | [22m[36m40.37 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.872 seconds] - 2026-08-15T04:05:09.859Z
+
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m            [2m | [22m [36m62.43 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m              [2m | [22m  [36m3.98 kB[39m[2m | [22m
+[32mchunk-SG2LYVAH.js[39m   [2m | [22m[2m-[22m                 [2m | [22m[36m894 bytes[39m[2m | [22m
+[32mpolyfills.js[39m        [2m | [22m[2mpolyfills[22m         [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m     [2m | [22m [1m67.40 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-6PHVXUBI.js[39m   [2m | [22m[2mregister[22m          [2m | [22m [36m78.81 kB[39m[2m | [22m
+[32mchunk-EHF2KLHG.js[39m   [2m | [22m[2mhome[22m              [2m | [22m [36m69.05 kB[39m[2m | [22m
+[32mchunk-VVAGXR67.js[39m   [2m | [22m[2mlanding[22m           [2m | [22m [36m40.34 kB[39m[2m | [22m
+[32mchunk-SEQ4GXOK.js[39m   [2m | [22m[2mlogin[22m             [2m | [22m [36m27.87 kB[39m[2m | [22m
+[32mchunk-SZFV2CCN.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m3.14 kB[39m[2m | [22m
+[32mchunk-GFVGLVWP.js[39m   [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.06 kB[39m[2m | [22m
+[32mchunk-RELC27AC.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m1.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m       [2m | [22m  [36m5.31 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m            [2m | [22m  [36m1.79 kB[39m[2m | [22m
+[32mchunk-VI6KR4OF.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m928 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m  [2m | [22m[36m266 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-CUHGP4Z4.mjs[39m  [2m | [22m[2mregister[22m          [2m | [22m [36m78.85 kB[39m[2m | [22m
+[32mchunk-ULOV4FTV.mjs[39m  [2m | [22m[2mhome[22m              [2m | [22m [36m69.08 kB[39m[2m | [22m
+[32mchunk-7YOOE5EV.mjs[39m  [2m | [22m[2mlanding[22m           [2m | [22m [36m40.37 kB[39m[2m | [22m
+[32mchunk-HIT4KLRT.mjs[39m  [2m | [22m[2mlogin[22m             [2m | [22m [36m27.91 kB[39m[2m | [22m
+[32mchunk-WE526KXO.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m3.18 kB[39m[2m | [22m
+[32mchunk-A2O55OLC.mjs[39m  [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.10 kB[39m[2m | [22m
+[32mchunk-HEISZJZW.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m1.71 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.064 seconds] - 2026-08-15T04:05:10.198Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m            [2m | [22m [36m62.43 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m              [2m | [22m  [36m3.98 kB[39m[2m | [22m
+[32mchunk-SG2LYVAH.js[39m   [2m | [22m[2m-[22m                 [2m | [22m[36m894 bytes[39m[2m | [22m
+[32mpolyfills.js[39m        [2m | [22m[2mpolyfills[22m         [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m     [2m | [22m [1m67.40 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-6PHVXUBI.js[39m   [2m | [22m[2mregister[22m          [2m | [22m [36m78.81 kB[39m[2m | [22m
+[32mchunk-EHF2KLHG.js[39m   [2m | [22m[2mhome[22m              [2m | [22m [36m69.05 kB[39m[2m | [22m
+[32mchunk-VVAGXR67.js[39m   [2m | [22m[2mlanding[22m           [2m | [22m [36m40.34 kB[39m[2m | [22m
+[32mchunk-SEQ4GXOK.js[39m   [2m | [22m[2mlogin[22m             [2m | [22m [36m27.87 kB[39m[2m | [22m
+[32mchunk-SZFV2CCN.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m3.14 kB[39m[2m | [22m
+[32mchunk-GFVGLVWP.js[39m   [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.06 kB[39m[2m | [22m
+[32mchunk-RELC27AC.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m1.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m       [2m | [22m  [36m5.31 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m            [2m | [22m  [36m1.79 kB[39m[2m | [22m
+[32mchunk-VI6KR4OF.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m928 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m  [2m | [22m[36m266 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-CUHGP4Z4.mjs[39m  [2m | [22m[2mregister[22m          [2m | [22m [36m78.85 kB[39m[2m | [22m
+[32mchunk-ULOV4FTV.mjs[39m  [2m | [22m[2mhome[22m              [2m | [22m [36m69.08 kB[39m[2m | [22m
+[32mchunk-7YOOE5EV.mjs[39m  [2m | [22m[2mlanding[22m           [2m | [22m [36m40.37 kB[39m[2m | [22m
+[32mchunk-HIT4KLRT.mjs[39m  [2m | [22m[2mlogin[22m             [2m | [22m [36m27.91 kB[39m[2m | [22m
+[32mchunk-WE526KXO.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m3.18 kB[39m[2m | [22m
+[32mchunk-A2O55OLC.mjs[39m  [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.10 kB[39m[2m | [22m
+[32mchunk-HEISZJZW.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m1.71 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.058 seconds] - 2026-08-15T04:05:20.743Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m            [2m | [22m [36m62.43 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m              [2m | [22m  [36m3.98 kB[39m[2m | [22m
+[32mchunk-SG2LYVAH.js[39m   [2m | [22m[2m-[22m                 [2m | [22m[36m894 bytes[39m[2m | [22m
+[32mpolyfills.js[39m        [2m | [22m[2mpolyfills[22m         [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m     [2m | [22m [1m67.40 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-6PHVXUBI.js[39m   [2m | [22m[2mregister[22m          [2m | [22m [36m78.81 kB[39m[2m | [22m
+[32mchunk-EHF2KLHG.js[39m   [2m | [22m[2mhome[22m              [2m | [22m [36m69.05 kB[39m[2m | [22m
+[32mchunk-VVAGXR67.js[39m   [2m | [22m[2mlanding[22m           [2m | [22m [36m40.34 kB[39m[2m | [22m
+[32mchunk-SEQ4GXOK.js[39m   [2m | [22m[2mlogin[22m             [2m | [22m [36m27.87 kB[39m[2m | [22m
+[32mchunk-SZFV2CCN.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m3.14 kB[39m[2m | [22m
+[32mchunk-GFVGLVWP.js[39m   [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.06 kB[39m[2m | [22m
+[32mchunk-RELC27AC.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m1.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m       [2m | [22m  [36m5.31 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m            [2m | [22m  [36m1.79 kB[39m[2m | [22m
+[32mchunk-VI6KR4OF.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m[36m928 bytes[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m  [2m | [22m[36m266 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-CUHGP4Z4.mjs[39m  [2m | [22m[2mregister[22m          [2m | [22m [36m78.85 kB[39m[2m | [22m
+[32mchunk-ULOV4FTV.mjs[39m  [2m | [22m[2mhome[22m              [2m | [22m [36m69.08 kB[39m[2m | [22m
+[32mchunk-7YOOE5EV.mjs[39m  [2m | [22m[2mlanding[22m           [2m | [22m [36m40.37 kB[39m[2m | [22m
+[32mchunk-HIT4KLRT.mjs[39m  [2m | [22m[2mlogin[22m             [2m | [22m [36m27.91 kB[39m[2m | [22m
+[32mchunk-WE526KXO.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m3.18 kB[39m[2m | [22m
+[32mchunk-A2O55OLC.mjs[39m  [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m2.10 kB[39m[2m | [22m
+[32mchunk-HEISZJZW.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m1.71 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.079 seconds] - 2026-08-15T04:05:39.846Z
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m     [2m | [22m[36m62.85 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m3.98 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-IXPRGRY5.js[39m  [2m | [22m[2mlanding[22m    [2m | [22m[36m41.41 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m5.31 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-S4IMDB6X.mjs[39m [2m | [22m[2mlanding[22m    [2m | [22m[36m41.45 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.407 seconds] - 2026-08-15T04:07:23.660Z
+
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.461 seconds] - 2026-08-15T05:09:06.097Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './Client/portal/portal' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:38:32:
+[37m      38 │ ...onent: () => import([32m'./Client/portal/portal'[37m).then(m => m.Portal),
+         ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./Client/portal/portal"[0m
+
+    src/app/app.routes.ts:38:36:
+[37m      38 │ ...onent: () => import([32m'./Client/portal/portal'[37m).then(m => m.Portal),
+         ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./Client/portal/portal"[0m
+
+    src/app/app.routes.ts:38:36:
+[37m      38 │ ...onent: () => import([32m'./Client/portal/portal'[37m).then(m => m.Portal),
+         ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m     
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mstyles.css[39m          [2m | [22m[2mstyles[22m            [2m | [22m [36m65.46 kB[39m[2m | [22m
+[32mmain.js[39m             [2m | [22m[2mmain[22m              [2m | [22m  [36m4.80 kB[39m[2m | [22m
+[32mchunk-LFPPW56X.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m3.14 kB[39m[2m | [22m
+[32mchunk-CZJLB7T5.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m1.08 kB[39m[2m | [22m
+[32mpolyfills.js[39m        [2m | [22m[2mpolyfills[22m         [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                   [2m | [22m[1mInitial total[22m     [2m | [22m [1m74.57 kB[22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-JSBMMRPV.js[39m   [2m | [22m[2mregister[22m          [2m | [22m [36m78.81 kB[39m[2m | [22m
+[32mchunk-DSCIXNPZ.js[39m   [2m | [22m[2mhome[22m              [2m | [22m [36m69.05 kB[39m[2m | [22m
+[32mchunk-6WCON7YA.js[39m   [2m | [22m[2mlanding[22m           [2m | [22m [36m41.41 kB[39m[2m | [22m
+[32mchunk-OSRMCMDZ.js[39m   [2m | [22m[2mlogin[22m             [2m | [22m [36m27.87 kB[39m[2m | [22m
+[32mchunk-KIKEFEPS.js[39m   [2m | [22m[2mportal[22m            [2m | [22m [36m21.24 kB[39m[2m | [22m
+[32mchunk-ZJMQRICX.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m8.49 kB[39m[2m | [22m
+[32mchunk-WFYJN5ML.js[39m   [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m4.07 kB[39m[2m | [22m
+[32mchunk-RELC27AC.js[39m   [2m | [22m[2m-[22m                 [2m | [22m  [36m1.68 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m      
+[1mInitial chunk files[22m [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m     [2m | [22m[2mmain.server[22m       [2m | [22m  [36m6.13 kB[39m[2m | [22m
+[32mchunk-UNRJ5RMC.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m3.18 kB[39m[2m | [22m
+[32mserver.mjs[39m          [2m | [22m[2mserver[22m            [2m | [22m  [36m1.79 kB[39m[2m | [22m
+[32mchunk-XZXRA2IB.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m1.11 kB[39m[2m | [22m
+[32mpolyfills.server.mjs[39m[2m | [22m[2mpolyfills.server[22m  [2m | [22m[36m266 bytes[39m[2m | [22m
+
+[1mLazy chunk files[22m    [2m | [22m[1mNames[22m             [2m | [22m [1mRaw size[22m
+[32mchunk-2IAGZUDX.mjs[39m  [2m | [22m[2mregister[22m          [2m | [22m [36m78.85 kB[39m[2m | [22m
+[32mchunk-LIJQYTWY.mjs[39m  [2m | [22m[2mhome[22m              [2m | [22m [36m69.08 kB[39m[2m | [22m
+[32mchunk-CZQZEHSC.mjs[39m  [2m | [22m[2mlanding[22m           [2m | [22m [36m41.45 kB[39m[2m | [22m
+[32mchunk-DIZAYY3T.mjs[39m  [2m | [22m[2mlogin[22m             [2m | [22m [36m27.91 kB[39m[2m | [22m
+[32mchunk-MG7H3AIM.mjs[39m  [2m | [22m[2mportal[22m            [2m | [22m [36m21.28 kB[39m[2m | [22m
+[32mchunk-3S6N2FCZ.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m8.53 kB[39m[2m | [22m
+[32mchunk-3C27JKG3.mjs[39m  [2m | [22m[2mpages-cotizaciones[22m[2m | [22m  [36m4.11 kB[39m[2m | [22m
+[32mchunk-HEISZJZW.mjs[39m  [2m | [22m[2m-[22m                 [2m | [22m  [36m1.71 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.356 seconds] - 2026-08-15T05:09:59.313Z
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: RouterOutlet is not used within the template of Portal[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/Client/portal/portal.ts:9:38:
+[37m      9 │   imports: [CommonModule, RouterLink, [32mRouterOutlet[37m],
+        ╵                                       [32m~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: RouterLink is not used within the template of PagesCotizaciones[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/Public/cotizaciones/pages-cotizaciones/pages-cotizaciones.ts:10:39:
+[37m      10 │   imports: [CommonModule, FormsModule, [32mRouterLink[37m],
+         ╵                                        [32m~~~~~~~~~~[0m
+
+[39m[22m
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m            [2m | [22m[36m67.08 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m              [2m | [22m [36m4.80 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-IFVSJPWR.js[39m  [2m | [22m[2mpages-cotizaciones[22m[2m | [22m[36m19.47 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m       [2m | [22m [36m6.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m             [2m | [22m[1mRaw size[22m
+[32mchunk-R2OECUT6.mjs[39m [2m | [22m[2mpages-cotizaciones[22m[2m | [22m[36m19.51 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.060 seconds] - 2026-08-15T05:10:00.483Z
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: RouterOutlet is not used within the template of Portal[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/Client/portal/portal.ts:9:38:
+[37m      9 │   imports: [CommonModule, RouterLink, [32mRouterOutlet[37m],
+        ╵                                       [32m~~~~~~~~~~~~[0m
+
+[39m[22m
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m4.80 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-T4JFRTYR.js[39m  [2m | [22m[2mlanding[22m    [2m | [22m[36m41.60 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m6.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-OKAO54MY.mjs[39m [2m | [22m[2mlanding[22m    [2m | [22m[36m41.64 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.484 seconds] - 2026-08-15T05:10:51.394Z
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: RouterOutlet is not used within the template of Portal[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/Client/portal/portal.ts:9:38:
+[37m      9 │   imports: [CommonModule, RouterLink, [32mRouterOutlet[37m],
+        ╵                                       [32m~~~~~~~~~~~~[0m
+
+[39m[22m
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m     [2m | [22m[36m67.69 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m4.80 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-GULB4WPG.js[39m  [2m | [22m[2mlanding[22m    [2m | [22m[36m47.46 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m6.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-DSWB7SDW.mjs[39m [2m | [22m[2mlanding[22m    [2m | [22m[36m47.50 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.594 seconds] - 2026-08-15T05:11:50.067Z
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: RouterOutlet is not used within the template of Portal[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/Client/portal/portal.ts:9:38:
+[37m      9 │   imports: [CommonModule, RouterLink, [32mRouterOutlet[37m],
+        ╵                                       [32m~~~~~~~~~~~~[0m
+
+[39m[22m
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m4.80 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-TYWFXTSQ.js[39m  [2m | [22m[2mportal[22m     [2m | [22m[36m21.19 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m6.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-SQD4FHNG.mjs[39m [2m | [22m[2mportal[22m     [2m | [22m[36m21.22 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.508 seconds] - 2026-08-15T05:13:41.050Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m4.80 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-4PEGHDYC.js[39m  [2m | [22m[2mlanding[22m    [2m | [22m[36m49.87 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m6.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-LE2BS2JG.mjs[39m [2m | [22m[2mlanding[22m    [2m | [22m[36m49.91 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.449 seconds] - 2026-08-15T05:14:01.970Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m5.36 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m6.69 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.605 seconds] - 2026-08-15T05:16:51.818Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[35mBrowser bundles[39m    
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m       [2m | [22m [36m5.36 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-OQY3UL66.js[39m  [2m | [22m[2mportal[22m     [2m | [22m[36m20.88 kB[39m[2m | [22m
+
+
+[35mServer bundles[39m     
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mmain.server.mjs[39m    [2m | [22m[2mmain.server[22m[2m | [22m [36m6.69 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m      [2m | [22m[1mRaw size[22m
+[32mchunk-ZXCXRGYZ.mjs[39m [2m | [22m[2mportal[22m     [2m | [22m[36m20.92 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.348 seconds] - 2026-08-15T05:16:52.605Z
+
+Page reload sent to client(s).
