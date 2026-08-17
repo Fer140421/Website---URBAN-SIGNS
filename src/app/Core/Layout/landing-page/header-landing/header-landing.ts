@@ -19,9 +19,10 @@ export class HeaderLanding {
 
   menuItems = [
     { id: 'inicio', label: 'Inicio' },
+    { id: 'nosotros', label: 'Experiencia' },
     { id: 'servicios', label: 'Servicios' },
-    { id: 'portafolio', label: 'Portafolio' },
-    { id: 'contacto', label: 'Contacto' }
+    { id: 'whatsapp', label: 'Contacto' },
+    { id: 'portafolio', label: 'Portafolio' }
   ];
 
   toggleMobileMenu() {
@@ -47,13 +48,21 @@ export class HeaderLanding {
   }
 
   scrollTo(section: string) {
-    const element = document.getElementById(section);
-    if (element) {
-      element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-        inline: 'nearest'
-      });
+    if (section === 'inicio') {
+      this.router.navigate(['/landing/home']);
+      this.closeMobileMenu();
+      return;
+    }
+    if (section === 'portafolio') {
+      this.router.navigate(['/landing/portafolio']);
+      this.closeMobileMenu();
+      return;
+    }
+    const scroll = () => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    if (document.getElementById(section)) {
+      scroll();
+    } else {
+      this.router.navigate(['/landing/home']).then(() => setTimeout(scroll));
     }
     this.closeMobileMenu();
   }

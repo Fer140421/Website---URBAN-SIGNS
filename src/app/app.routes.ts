@@ -21,6 +21,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Public/cotizaciones/pages-cotizaciones/pages-cotizaciones')
             .then(m => m.PagesCotizaciones)
+      },
+      {
+        path: 'portafolio',
+        loadComponent: () => import('./Public/home/portfolio/portfolio').then(m => m.Portfolio)
       }
     ]
   },
