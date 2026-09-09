@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../Core/Service/Auth/auth.service';
+import { PortalAuthService } from '../../Core/portal-auth.service';
 import { PortalDataService } from '../../Core/Service/Portal/portal-data.service';
 import { HeaderLanding } from '../../Core/Layout/landing-page/header-landing/header-landing';
 
@@ -10,16 +10,24 @@ import { HeaderLanding } from '../../Core/Layout/landing-page/header-landing/hea
   imports: [CommonModule, HeaderLanding, RouterLink],
   templateUrl: './portal.html'
 })
-export class Portal {
+export class Portal implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(PortalAuthService);
   readonly data = inject(PortalDataService);
   readonly user = this.auth.currentUser;
   readonly view = () => this.route.snapshot.data['view'] ?? 'overview';
 
+  ngOnInit(): void {
+    if (this.view() === 'quotes') {
+      this.data.loadQuotes().subscribe();
+    }
+    if (this.view() === 'orders') {
+      this.data.loadOrders().subscribe();
+    }
+  }
+
   logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/landing/home']);
+    this.auth.logout().subscribe(() => this.router.navigate(['/landing/home']));
   }
 }

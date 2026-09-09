@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../Core/Service/Auth/auth.service';
+import { finalize } from 'rxjs';
+import { PortalAuthService } from '../../../Core/portal-auth.service';
 
 @Component({
   selector: 'app-login',
@@ -16,31 +17,34 @@ export class Login {
   showPassword = false;
   rememberMe = false;
   errorMessage = '';
+  isLoading = false;
 
-  constructor(private readonly auth: AuthService, private readonly router: Router) {}
+  constructor(private readonly auth: PortalAuthService, private readonly router: Router) {}
 
-  togglePasswordVisibility() {
+  togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
 
-  onSubmit() {
+  onSubmit(): void {
     this.errorMessage = '';
     if (!this.email || this.password.length < 6) {
       this.errorMessage = 'Ingresa un correo válido y una contraseña de al menos 6 caracteres.';
       return;
     }
 
-    this.auth.login(this.email, this.password);
-    this.router.navigate(['/portal']);
+    this.isLoading = true;
+    this.auth.login(this.email, this.password).pipe(
+      finalize(() => this.isLoading = false)
+    ).subscribe({
+      next: () => this.router.navigate(['/portal/perfil']),
+      error: error => this.errorMessage = this.getLoginError(error)
+    });
   }
 
-  loginWithGoogle() {
-    this.auth.login('cliente.google@demo.com', 'demo-password');
-    this.router.navigate(['/portal']);
-  }
-
-  loginWithFacebook() {
-    this.auth.login('cliente.facebook@demo.com', 'demo-password');
-    this.router.navigate(['/portal']);
+  private getLoginError(error: { status?: number }): string {
+    if (error.status === 401 || error.status === 403) {
+      return 'Correo o contraseña incorrectos.';
+    }
+    return 'No pudimos iniciar sesión. Inténtalo nuevamente.';
   }
 }

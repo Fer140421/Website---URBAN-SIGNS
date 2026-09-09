@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './Core/Guards/auth.guard';
+import { portalGuard } from './portal.guard';
 
 export const routes: Routes = [
   {
@@ -47,19 +47,19 @@ export const routes: Routes = [
   },
   {
     path: 'portal/cotizaciones',
-    canActivate: [authGuard],
+    canActivate: [portalGuard],
     loadComponent: () => import('./Client/portal/portal').then(m => m.Portal),
     data: { view: 'quotes' }
   },
   {
     path: 'portal/pedidos',
-    canActivate: [authGuard],
+    canActivate: [portalGuard],
     loadComponent: () => import('./Client/portal/portal').then(m => m.Portal),
     data: { view: 'orders' }
   },
   {
     path: 'portal/perfil',
-    canActivate: [authGuard],
+    canActivate: [portalGuard],
     loadComponent: () => import('./Client/portal/portal').then(m => m.Portal),
     data: { view: 'profile' }
   }

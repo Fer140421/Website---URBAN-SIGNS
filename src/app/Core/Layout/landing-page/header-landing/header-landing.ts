@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from "@angular/router";
-import { AuthService } from '../../../Service/Auth/auth.service';
+import { PortalAuthService } from '../../../portal-auth.service';
 
 @Component({
   selector: 'app-header-landing',
@@ -10,7 +10,7 @@ import { AuthService } from '../../../Service/Auth/auth.service';
   styleUrl: './header-landing.css',
 })
 export class HeaderLanding {
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(PortalAuthService);
   readonly currentUser = this.auth.currentUser;
  isMobileMenuOpen = false;
   isUserMenuOpen = false;
@@ -42,9 +42,8 @@ export class HeaderLanding {
   }
 
   logout() {
-    this.auth.logout();
     this.closeUserMenu();
-    this.router.navigate(['/landing/home']);
+    this.auth.logout().subscribe(() => this.router.navigate(['/landing/home']));
   }
 
   scrollTo(section: string) {
