@@ -100,7 +100,9 @@ export class Register {
     this.isLoading.set(true);
     this.registration.sendCode(email).pipe(finalize(() => this.isLoading.set(false))).subscribe({
       next: () => { this.message.set('Te enviamos un código de verificación a tu correo.'); this.currentStep.set(3); },
-      error: () => this.errorMessage.set('No pudimos enviar el código. Verifica tu correo e inténtalo nuevamente.')
+      error: error => this.errorMessage.set(error.status === 503
+        ? 'El servicio de correo no está disponible. Inténtalo más tarde o contacta con Urban Signs.'
+        : 'No pudimos enviar el código. Verifica tu correo e inténtalo nuevamente.')
     });
   }
 
