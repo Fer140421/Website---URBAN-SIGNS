@@ -1,59 +1,60 @@
-# LANDINGPAGEUS
+# Urban Signs — landing y portal de clientes
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.1.
+Aplicación Angular 20 que presenta la landing pública de Urban Signs y el portal para clientes. Permite registro, inicio de sesión, recuperación de contraseña, consulta de cotizaciones y pedidos, y aceptación o rechazo de cotizaciones mediante la API del backend.
 
-## Development server
+## Requisitos
 
-To start a local development server, run:
+- Node.js 20 LTS o superior.
+- npm.
+- API Urban Signs ejecutándose y accesible desde el navegador.
 
-```bash
-ng serve
-```
+## Instalación y ejecución local
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Desde esta carpeta:
 
 ```bash
-ng generate component component-name
+npm ci
+npm start -- --port 4300
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abre <http://localhost:4300>. La URL del backend se encuentra en `src/app/Core/config/api.config.ts` y por defecto es `http://localhost:8080`.
+
+Si cambia el host o se publica en producción, reemplaza esa URL por la dirección HTTPS de la API y registra el origen en `CORS_ALLOWED_ORIGINS` del backend.
+
+## Estructura principal
+
+```text
+src/
+├── app/Public/            # landing, inicio, servicios, portafolio y páginas públicas
+├── app/Core/              # autenticación, portal, guards, interceptores y servicios
+├── app/Core/config/       # URL base de la API
+├── app/Core/Models/       # modelos de portal y landing
+└── app/Shared/            # componentes reutilizables
+```
+
+## Build, pruebas y SSR
 
 ```bash
-ng generate --help
+npm run build
+npm test -- --watch=false --browsers=ChromeHeadless
+npm run serve:ssr:LANDING-PAGE-US
 ```
 
-## Building
+El build queda en `dist/LANDING-PAGE-US`. El servidor SSR usa el puerto `4000` por defecto; puedes cambiarlo con `PORT=4300`.
 
-To build the project run:
+## Despliegue
+
+El contenido de `dist/LANDING-PAGE-US/browser` puede desplegarse como sitio estático, por ejemplo en GitHub Pages. Para SSR se necesita un hosting que ejecute Node.js. GitHub Pages no ejecuta la API Spring Boot ni PostgreSQL.
+
+Antes de publicar, cambia la URL de API a HTTPS y configura CORS y cookies en el backend para el dominio final.
+
+## Publicación segura
+
+No subas `node_modules/`, `dist/`, `.angular/`, tokens, contraseñas ni configuraciones con secretos. Revisa antes del push:
 
 ```bash
-ng build
+git status --short
+git diff --check
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Activa Secret scanning y Push protection en GitHub y guarda la configuración de producción en los secretos del proveedor de despliegue.
