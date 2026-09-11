@@ -62,5 +62,10 @@ export const routes: Routes = [
     canActivate: [portalGuard],
     loadComponent: () => import('./Client/portal/portal').then(m => m.Portal),
     data: { view: 'profile' }
+  },
+  {
+    path: '**',
+    title: 'Página no encontrada | Urban Signs',
+    loadComponent: () => import('./Public/not-found/not-found').then(m => m.NotFound)
   }
 ];

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { PortalAuthService } from '../../../Core/portal-auth.service';
 import { PortalDataService } from '../../../Core/Service/Portal/portal-data.service';
 
@@ -14,7 +14,6 @@ import { PortalDataService } from '../../../Core/Service/Portal/portal-data.serv
 export class PagesCotizaciones implements OnInit {
   private readonly auth = inject(PortalAuthService);
   private readonly portal = inject(PortalDataService);
-  private readonly router = inject(Router);
   readonly currentUser = this.auth.currentUser;
   submitted = false;
   submitError = '';
@@ -28,7 +27,7 @@ export class PagesCotizaciones implements OnInit {
   submit(): void {
     this.submitError = '';
     if (!this.auth.isAuthenticated()) {
-      this.router.navigate(['/login']);
+      this.submitError = 'Inicia sesión para enviar tu solicitud de cotización.';
       return;
     }
     if (!this.form.title.trim() || !this.form.dimensions.trim()) return;

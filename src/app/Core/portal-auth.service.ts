@@ -1,4 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { ClientUser } from './Models/client-portal.model';
@@ -15,22 +16,30 @@ interface PortalProfileResponse {
 @Injectable({ providedIn: 'root' })
 export class PortalAuthService {
   private readonly http = inject(HttpClient);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly logoutKey = 'urban-signs-logged-out';
+  private loggedOut = this.readLogoutState();
+  private generation = 0;
+  get sessionVersion(): number { return this.generation; }
   readonly currentUser = signal<ClientUser | null>(null);
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
 
   login(email: string, password: string): Observable<ClientUser> {
+    const version = ++this.generation;
     return this.http.post<void>(`${API_URL}/v1/user/login`, {
       userAcces: email.trim(), passwordAcces: password
     }, { withCredentials: true }).pipe(
-      switchMap(() => this.loadProfile()),
+      switchMap(() => this.loadProfile(version)),
       map(user => {
         if (!user) throw new Error('Esta cuenta no tiene acceso al portal de clientes.');
+        this.setLoggedOut(false);
         return user;
       })
     );
   }
 
   restoreSession(): Observable<boolean> {
+    if (this.loggedOut) return of(false);
     return this.loadProfile().pipe(map(Boolean));
   }
 
@@ -39,21 +48,44 @@ export class PortalAuthService {
   }
 
   clearSession(): void {
+    this.generation++;
     this.currentUser.set(null);
   }
 
   logout(): Observable<void> {
+    this.setLoggedOut(true);
+    this.clearSession();
     return this.http.post<void>(`${API_URL}/users/logout`, {}, { withCredentials: true }).pipe(
-      catchError(() => of(void 0)), tap(() => this.clearSession())
+      catchError(() => of(void 0))
     );
   }
 
-  private loadProfile(): Observable<ClientUser | null> {
+  private loadProfile(version = this.generation): Observable<ClientUser | null> {
     return this.http.get<PortalProfileResponse>(`${API_URL}/portal/me`, { withCredentials: true }).pipe(
-      map(profile => this.toClientUser(profile)),
-      tap(user => this.currentUser.set(user)),
-      catchError(() => { this.clearSession(); return of(null); })
+      map(profile => version === this.generation ? this.toClientUser(profile) : null),
+      tap(user => { if (version === this.generation) this.currentUser.set(user); }),
+      catchError(() => {
+        if (version === this.generation) this.clearSession();
+        return of(null);
+      })
     );
+  }
+
+  private readLogoutState(): boolean {
+    try {
+      return this.isBrowser && sessionStorage.getItem(this.logoutKey) === 'true';
+    } catch { return false; }
+  }
+
+  private setLoggedOut(value: boolean): void {
+    this.loggedOut = value;
+    // Keep an explicit logout across reloads, even if the server is unavailable.
+    try {
+      if (this.isBrowser) {
+        if (value) sessionStorage.setItem(this.logoutKey, 'true');
+        else sessionStorage.removeItem(this.logoutKey);
+      }
+    } catch { /* The in-memory state still applies when storage is unavailable. */ }
   }
 
   private toClientUser(profile: PortalProfileResponse): ClientUser {

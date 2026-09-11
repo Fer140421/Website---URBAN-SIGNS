@@ -43,6 +43,7 @@ export class HeaderLanding {
 
   logout() {
     this.closeUserMenu();
+    this.closeMobileMenu();
     this.auth.logout().subscribe(() => this.router.navigate(['/landing/home']));
   }
 
@@ -61,7 +62,7 @@ export class HeaderLanding {
     if (document.getElementById(section)) {
       scroll();
     } else {
-      this.router.navigate(['/landing/home']).then(() => setTimeout(scroll));
+      this.router.navigate(['/landing/home'], { fragment: section });
     }
     this.closeMobileMenu();
   }

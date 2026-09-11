@@ -6,6 +6,7 @@ body,
 app-root {
   min-height: 100%;
   background-color: #000;
+  color: #fff;
 }
 
 /* Animaciones suaves de entrada al aparecer cada bloque durante el scroll. */

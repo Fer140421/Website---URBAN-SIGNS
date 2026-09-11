@@ -15,7 +15,19 @@
       } @else {
         <div class="mx-auto max-w-md space-y-5"><div class="text-center"><h2 class="text-xl font-bold">Crea tu contraseña</h2><p class="mt-2 text-sm text-gray-400">Último paso para ingresar a tu cuenta.</p></div><div><label class="label">Contraseña *</label><input [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="input" placeholder="Mínimo 8 caracteres">@if (clienteForm.get('password')?.touched && clienteForm.get('password')?.invalid) { <p class="error">{{ getErrorMessage('password') }}</p> }</div><div><label class="label">Confirmar contraseña *</label><input [type]="showConfirmPassword() ? 'text' : 'password'" formControlName="confirmPassword" class="input" placeholder="Repite la contraseña">@if (clienteForm.get('confirmPassword')?.touched && (!clienteForm.get('confirmPassword')?.valid || !passwordsMatch())) { <p class="error">{{ passwordsMatch() ? getErrorMessage('confirmPassword') : 'Las contraseñas no coinciden.' }}</p> }</div></div>
       }
-      <div class="mt-8 flex justify-between border-t border-gray-800 pt-6"><button type="button" [disabled]="isLoading()" (click)="previousStep()" [class.invisible]="currentStep() === 1" class="rounded-xl border border-gray-700 px-5 py-3 font-semibold hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60">Anterior</button>@if (currentStep() < 4) { <button type="button" [disabled]="isLoading()" (click)="nextStep()" class="rounded-xl bg-[#FFD000] px-6 py-3 font-bold text-black hover:bg-[#ffdc40] disabled:cursor-not-allowed disabled:opacity-60">{{ isLoading() ? 'Procesando...' : currentStep() === 2 ? 'Enviar código' : currentStep() === 3 ? 'Confirmar correo' : 'Siguiente' }}</button> } @else { <button type="submit" [disabled]="isLoading()" class="rounded-xl bg-[#FFD000] px-6 py-3 font-bold text-black hover:bg-[#ffdc40] disabled:cursor-not-allowed disabled:opacity-60">{{ isLoading() ? 'Creando cuenta...' : 'Crear cuenta e ingresar' }}</button> }</div>
+      <div class="mt-8 border-t border-gray-800 pt-6">
+        @if (currentStep() > 1) {
+          <button type="button" [disabled]="isLoading()" (click)="previousStep()" class="mb-4 rounded-lg py-2 text-sm font-semibold text-gray-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-60">← Anterior</button>
+        }
+        <div class="grid grid-cols-2 items-stretch gap-3">
+          <button type="button" routerLink="/landing/home" class="min-h-12 rounded-xl border border-gray-700 px-3 py-3 font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white sm:px-6">Cancelar</button>
+          @if (currentStep() < 4) {
+            <button type="button" [disabled]="isLoading()" (click)="nextStep()" class="min-h-12 rounded-xl border border-transparent bg-[#FFD000] px-3 py-3 font-semibold text-black transition hover:bg-[#ffdc40] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6">{{ isLoading() ? 'Procesando...' : currentStep() === 2 ? 'Enviar código' : currentStep() === 3 ? 'Confirmar correo' : 'Siguiente' }}</button>
+          } @else {
+            <button type="submit" [disabled]="isLoading()" class="min-h-12 rounded-xl border border-transparent bg-[#FFD000] px-3 py-3 font-semibold text-black transition hover:bg-[#ffdc40] disabled:cursor-not-allowed disabled:opacity-60 sm:px-6">{{ isLoading() ? 'Creando cuenta...' : 'Crear cuenta e ingresar' }}</button>
+          }
+        </div>
+      </div>
     </form><p class="mt-7 text-center text-sm text-gray-400">¿Ya tienes una cuenta? <a routerLink="/login" class="font-semibold text-[#FFD000] hover:underline">Inicia sesión</a></p></section>
   </div>
 </main>

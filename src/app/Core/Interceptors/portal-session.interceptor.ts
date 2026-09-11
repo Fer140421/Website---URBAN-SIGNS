@@ -11,6 +11,7 @@ const excludedPaths = ['/v1/user/login', '/users/refresh', '/users/logout'];
 export const portalSessionInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(PortalAuthService);
   const router = inject(Router);
+  const sessionVersion = auth.sessionVersion;
   const isExcluded = excludedPaths.some(path => request.url.includes(path));
   const isProtectedRoute = request.url.includes('/portal/');
 
@@ -20,7 +21,7 @@ export const portalSessionInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(request).pipe(
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401 || sessionVersion !== auth.sessionVersion) {
         return throwError(() => error);
       }
 
@@ -32,10 +33,14 @@ export const portalSessionInterceptor: HttpInterceptorFn = (request, next) => {
       }
 
       return refreshInFlight$.pipe(
-        switchMap(() => next(request)),
+        switchMap(() => sessionVersion === auth.sessionVersion ? next(request) : throwError(() => error)),
         catchError(refreshError => {
-          auth.clearSession();
-          router.navigate(['/login']);
+          if (sessionVersion === auth.sessionVersion) {
+            auth.clearSession();
+            if (/^\/portal(?:\/|\?|$)/.test(router.url)) {
+              router.navigate(['/login']);
+            }
+          }
           return throwError(() => refreshError);
         })
       );
