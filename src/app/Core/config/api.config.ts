@@ -1,2 +1,2 @@
-/** URL base del backend para desarrollo local. */
-export const API_URL = 'http://localhost:8080';
+/** URL base del backend en produccion (Render). */
+export const API_URL = 'https://api-urbanworks.onrender.com';
