@@ -1,4 +1,4 @@
-export type QuoteStatus = 'draft' | 'review' | 'quoted' | 'accepted' | 'rejected';
+export type QuoteStatus = 'draft' | 'review' | 'pending' | 'quoted' | 'accepted' | 'rejected' | 'expired' | 'cancelled';
 export type OrderStatus = 'design' | 'approval' | 'production' | 'ready' | 'delivery' | 'completed';
 
 export interface ClientUser {
@@ -11,13 +11,34 @@ export interface ClientUser {
 }
 
 export interface QuoteItem {
+  id?: number;
+  idTrabajo?: number;
   service: string;
   description: string;
+  material?: string;
   quantity: number;
-  dimensions: string;
+  dimensions?: string;
+  base?: number;
+  altura?: number;
+  areaTotal?: number;
+  unitPrice?: number;
+  subtotal?: number;
+}
+
+export interface CreateQuoteTrabajoPayload {
+  idTrabajo?: number;
+  servicio: string;
+  cantidad: number;
+  base: number;
+  altura: number;
+  descripcion?: string;
+  material?: string;
 }
 
 export interface Quote {
+  numericId: number;
+  idSolicitud?: number;
+  idCotizacion?: number;
   id: string;
   title: string;
   service: string;
@@ -28,6 +49,9 @@ export interface Quote {
   estimatedTotal?: number;
   items: QuoteItem[];
   notes: string;
+  referenceImage?: string;
+  editable?: boolean;
+  cancelable?: boolean;
 }
 
 export interface OrderEvent {
@@ -58,3 +82,11 @@ export interface ClientNotification {
   type: 'quote' | 'order' | 'system';
   read: boolean;
 }
+
+export interface PublicService {
+  idTrabajo: number;
+  nombre: string;
+  descripcion: string;
+  foto: string;
+}
+
