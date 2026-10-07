@@ -16,6 +16,9 @@ export interface FormTrabajoItem {
   altura: number;
   descripcion: string;
   material?: string;
+  file?: File | null;
+  imagePreview?: string | null;
+  archivoReferencia?: string;
 }
 
 @Component({
@@ -100,6 +103,29 @@ export class Portal implements OnInit, OnDestroy {
   // Modal de aprobación formal de cotización
   readonly approvingQuote = signal<Quote | null>(null);
   readonly isApprovalModalOpen = signal<boolean>(false);
+
+  // Modal de confirmación para acciones críticas (cancelar, rechazar)
+  readonly confirmModal = signal<{
+    title: string;
+    message: string;
+    confirmText: string;
+    cancelText?: string;
+    type?: 'danger' | 'warning';
+    action: () => void;
+  } | null>(null);
+
+  closeConfirmModal(): void {
+    this.confirmModal.set(null);
+  }
+
+  onExecuteModalConfirm(): void {
+    const data = this.confirmModal();
+    if (data) {
+      const action = data.action;
+      this.closeConfirmModal();
+      action();
+    }
+  }
 
   // ==========================================
   // MODAL DE REGISTRO (CREAR SOLICITUD)
@@ -253,6 +279,38 @@ export class Portal implements OnInit, OnDestroy {
     this.createImagePreview = null;
   }
 
+  onCreateTrabajoFileSelected(event: Event, item: FormTrabajoItem): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      this.processFileForTrabajo(input.files[0], item, this.createError);
+    }
+  }
+
+  removeCreateTrabajoFile(item: FormTrabajoItem): void {
+    item.file = null;
+    item.imagePreview = null;
+    item.archivoReferencia = undefined;
+  }
+
+  private processFileForTrabajo(file: File, item: FormTrabajoItem, errorSignal: any): void {
+    errorSignal.set('');
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type.toLowerCase())) {
+      errorSignal.set('Formato de imagen no permitido. Usa JPG, PNG, WEBP o GIF.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      errorSignal.set('La imagen no debe superar los 5 MB.');
+      return;
+    }
+    item.file = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      item.imagePreview = e.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  }
+
   private processFileForCreate(file: File): void {
     this.createError.set('');
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -307,7 +365,9 @@ export class Portal implements OnInit, OnDestroy {
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
         descripcion: t.descripcion || '',
-        material: t.material ? t.material.trim() : ''
+        material: t.material ? t.material.trim() : '',
+        file: t.file,
+        archivoReferencia: t.archivoReferencia
       }))
     }, this.createSelectedFile).subscribe({
       next: () => {
@@ -345,7 +405,10 @@ export class Portal implements OnInit, OnDestroy {
         base: it.base || 1.0,
         altura: it.altura || 1.0,
         descripcion: it.description || '',
-        material: it.material || ''
+        material: it.material || '',
+        archivoReferencia: it.referenceImage,
+        imagePreview: it.referenceImage || null,
+        file: null
       })));
     } else {
       const primerServicio = this.serviciosNombres()[0] || 'Letreros luminosos';
@@ -397,6 +460,19 @@ export class Portal implements OnInit, OnDestroy {
   removeEditTrabajo(index: number): void {
     if (this.editTrabajos().length <= 1) return;
     this.editTrabajos.update(items => items.filter((_, i) => i !== index));
+  }
+
+  onEditTrabajoFileSelected(event: Event, item: FormTrabajoItem): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      this.processFileForTrabajo(input.files[0], item, this.editError);
+    }
+  }
+
+  removeEditTrabajoFile(item: FormTrabajoItem): void {
+    item.file = null;
+    item.imagePreview = null;
+    item.archivoReferencia = undefined;
   }
 
   onEditFileSelected(event: Event): void {
@@ -470,7 +546,9 @@ export class Portal implements OnInit, OnDestroy {
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
         descripcion: t.descripcion || '',
-        material: t.material ? t.material.trim() : ''
+        material: t.material ? t.material.trim() : '',
+        file: t.file,
+        archivoReferencia: t.archivoReferencia
       }))
     }, this.editSelectedFile).subscribe({
       next: () => {
@@ -504,8 +582,18 @@ export class Portal implements OnInit, OnDestroy {
   cancelQuote(quote: Quote): void {
     if (this.isActionLoading()) return;
     const confirmMsg = `¿Confirmas que deseas cancelar la solicitud "${quote.id} - ${quote.title}"?\n\nAl cancelarla, no se podrá proceder con este trabajo y no avanzará al flujo de producción.`;
-    if (!confirm(confirmMsg)) return;
 
+    this.confirmModal.set({
+      title: 'Cancelar solicitud',
+      message: confirmMsg,
+      confirmText: 'Sí, cancelar solicitud',
+      cancelText: 'Volver',
+      type: 'danger',
+      action: () => this.executeCancelQuote(quote)
+    });
+  }
+
+  private executeCancelQuote(quote: Quote): void {
     this.isActionLoading.set(true);
     this.actionFeedback.set(null);
 
@@ -609,8 +697,18 @@ export class Portal implements OnInit, OnDestroy {
 
   rejectQuote(quote: Quote): void {
     if (this.isActionLoading()) return;
-    if (!confirm('¿Confirmas que deseas rechazar esta cotización?')) return;
 
+    this.confirmModal.set({
+      title: 'Rechazar cotización',
+      message: '¿Confirmas que deseas rechazar esta cotización formal? Esta acción notificará al equipo y no se podrá deshacer.',
+      confirmText: 'Rechazar cotización',
+      cancelText: 'Volver',
+      type: 'danger',
+      action: () => this.executeRejectQuote(quote)
+    });
+  }
+
+  private executeRejectQuote(quote: Quote): void {
     this.isActionLoading.set(true);
     this.actionFeedback.set(null);
 
