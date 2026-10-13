@@ -232,7 +232,11 @@ export class PortalDataService {
       total: order.total,
       updatedAt: order.actualizadoEn,
       deliveryDate: order.fechaEntregaEstimada,
-      events: order.eventos ?? []
+      events: order.eventos ?? [],
+      stages: (order.etapas ?? []).map(etapa => ({
+        name: ({ DISENO: 'Diseño', IMPRESION: 'Impresión', TALLER: 'Taller', INSTALACION: 'Instalación' } as Record<string, string>)[etapa.nombre] || etapa.nombre,
+        status: etapa.estado
+      }))
     };
   }
 }
@@ -282,4 +286,5 @@ interface PortalOrderDto {
   actualizadoEn: string;
   fechaEntregaEstimada: string;
   eventos?: ClientOrder['events'];
+  etapas?: { nombre: string; estado: 'PENDIENTE' | 'EN_PROCESO' | 'COMPLETADO' }[];
 }

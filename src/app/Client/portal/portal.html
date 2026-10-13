@@ -287,6 +287,21 @@
                   <div class="mt-5 h-2 overflow-hidden rounded-full bg-gray-800">
                     <div class="h-full bg-[#FFD000]" [style.width.%]="order.progress"></div>
                   </div>
+                  @if (order.stages?.length) {
+                    <div class="mt-4 flex flex-wrap gap-2" aria-label="Etapas del pedido">
+                      @for (stage of order.stages; track stage.name) {
+                        <span class="rounded-full border px-3 py-1 text-xs"
+                          [class.border-emerald-500/40]="stage.status === 'COMPLETADO'"
+                          [class.text-emerald-300]="stage.status === 'COMPLETADO'"
+                          [class.border-blue-500/40]="stage.status === 'EN_PROCESO'"
+                          [class.text-blue-300]="stage.status === 'EN_PROCESO'"
+                          [class.border-gray-700]="stage.status === 'PENDIENTE'"
+                          [class.text-gray-400]="stage.status === 'PENDIENTE'">
+                          {{ stage.name }}: {{ stage.status === 'COMPLETADO' ? 'completada' : stage.status === 'EN_PROCESO' ? 'en proceso' : 'pendiente' }}
+                        </span>
+                      }
+                    </div>
+                  }
                   <p class="mt-2 text-sm text-gray-400">{{ order.progress }}% completado · {{ order.updatedAt }}</p>
                 </article>
               } @empty {

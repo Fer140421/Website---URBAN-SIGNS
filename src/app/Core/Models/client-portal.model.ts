@@ -75,6 +75,7 @@ export interface ClientOrder {
   updatedAt: string;
   deliveryDate: string;
   events: OrderEvent[];
+  stages?: { name: string; status: 'PENDIENTE' | 'EN_PROCESO' | 'COMPLETADO' }[];
 }
 
 export interface ClientNotification {
