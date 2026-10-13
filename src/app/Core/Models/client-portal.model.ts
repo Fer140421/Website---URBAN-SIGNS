@@ -55,6 +55,17 @@ export interface Quote {
   referenceImage?: string;
   editable?: boolean;
   cancelable?: boolean;
+  estadoAnticipo?: 'SIN_ENVIAR' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | null;
+  pedidoCreado?: boolean;
+}
+
+export interface PortalAnticipo {
+  anticipoMinimo: number;
+  urlQr: string | null;
+  estado: 'SIN_ENVIAR' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
+  urlComprobante: string | null;
+  motivoRechazo: string | null;
+  pedidoCreado: boolean;
 }
 
 export interface OrderEvent {

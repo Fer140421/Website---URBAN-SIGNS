@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EMPTY, Observable, catchError, map, tap } from 'rxjs';
-import { ClientOrder, CreateQuoteTrabajoPayload, PublicService, Quote } from '../../Models/client-portal.model';
+import { ClientOrder, CreateQuoteTrabajoPayload, PortalAnticipo, PublicService, Quote } from '../../Models/client-portal.model';
 import { API_URL } from '../../config/api.config';
 
 /** Datos del portal obtenidos exclusivamente para el cliente de la cookie actual. */
@@ -52,6 +52,18 @@ export class PortalDataService {
 
   acceptQuote(id: number): Observable<void> {
     return this.http.post<void>(`${API_URL}/portal/cotizaciones/${id}/aceptar`, {}, { withCredentials: true });
+  }
+
+  getAnticipo(id: number): Observable<PortalAnticipo> {
+    return this.http.get<PortalAnticipo>(`${API_URL}/portal/cotizaciones/${id}/anticipo`, { withCredentials: true });
+  }
+
+  enviarComprobante(id: number, monto: number, referencia: string, archivo: File): Observable<PortalAnticipo> {
+    const form = new FormData();
+    form.append('monto', monto.toFixed(2));
+    form.append('referencia', referencia.trim());
+    form.append('archivo', archivo);
+    return this.http.post<PortalAnticipo>(`${API_URL}/portal/cotizaciones/${id}/anticipo/comprobante`, form, { withCredentials: true });
   }
 
   rejectQuote(id: number): Observable<void> {
@@ -202,6 +214,8 @@ export class PortalDataService {
       notes: quote.descripcion,
       editable: quote.editable !== undefined ? quote.editable : isReview,
       cancelable: quote.cancelable !== undefined ? quote.cancelable : (isReview || isQuoted),
+      estadoAnticipo: quote.estadoAnticipo,
+      pedidoCreado: quote.pedidoCreado,
       items: (quote.items ?? []).map(item => ({
         id: item.id,
         idTrabajo: item.idTrabajo,
@@ -272,6 +286,8 @@ interface PortalQuoteDto {
   cancelable?: boolean;
   items?: PortalCotizacionItemDto[];
   archivoReferencia?: string;
+  estadoAnticipo?: Quote['estadoAnticipo'];
+  pedidoCreado?: boolean;
 }
 
 interface PortalOrderDto {

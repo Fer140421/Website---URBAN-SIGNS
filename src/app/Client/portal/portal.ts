@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import { PortalAuthService } from '../../Core/portal-auth.service';
 import { PortalDataService } from '../../Core/Service/Portal/portal-data.service';
 import { HeaderLanding } from '../../Core/Layout/landing-page/header-landing/header-landing';
-import { PublicService, Quote, QuoteItem } from '../../Core/Models/client-portal.model';
+import { PortalAnticipo, PublicService, Quote, QuoteItem } from '../../Core/Models/client-portal.model';
 
 export interface FormTrabajoItem {
   idTrabajo?: number;
@@ -96,6 +96,13 @@ export class Portal implements OnInit, OnDestroy {
 
   // Estado del detalle de cotización
   readonly selectedQuote = signal<Quote | null>(null);
+  readonly anticipo = signal<PortalAnticipo | null>(null);
+  readonly anticipoCargando = signal(false);
+  readonly anticipoEnviando = signal(false);
+  readonly anticipoError = signal('');
+  montoAnticipo: number | null = null;
+  referenciaAnticipo = '';
+  archivoAnticipo: File | null = null;
   readonly isDetailModalOpen = signal<boolean>(false);
   readonly isActionLoading = signal<boolean>(false);
   readonly actionFeedback = signal<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -193,6 +200,9 @@ export class Portal implements OnInit, OnDestroy {
   // ==========================================
   openQuoteDetail(quote: Quote): void {
     this.selectedQuote.set(quote);
+    this.anticipo.set(null);
+    this.anticipoError.set('');
+    if (quote.status === 'accepted' && quote.idCotizacion) this.cargarAnticipo(quote.idCotizacion);
     this.isDetailModalOpen.set(true);
     this.actionFeedback.set(null);
   }
@@ -200,6 +210,7 @@ export class Portal implements OnInit, OnDestroy {
   closeQuoteDetail(): void {
     this.isDetailModalOpen.set(false);
     this.selectedQuote.set(null);
+    this.anticipo.set(null);
     this.actionFeedback.set(null);
   }
 
@@ -631,6 +642,59 @@ export class Portal implements OnInit, OnDestroy {
   // ==========================================
   // APROBACIÓN FORMAL Y RECHAZO DE COTIZACIÓN
   // ==========================================
+  cargarAnticipo(idCotizacion: number): void {
+    this.anticipoCargando.set(true);
+    this.anticipoError.set('');
+    this.data.getAnticipo(idCotizacion).subscribe({
+      next: info => {
+        this.anticipo.set(info);
+        this.montoAnticipo = info.anticipoMinimo;
+        this.anticipoCargando.set(false);
+      },
+      error: () => {
+        this.anticipoError.set('No pudimos cargar los datos de pago. Inténtalo de nuevo.');
+        this.anticipoCargando.set(false);
+      }
+    });
+  }
+
+  seleccionarComprobante(event: Event): void {
+    const archivo = (event.target as HTMLInputElement).files?.[0] || null;
+    this.archivoAnticipo = archivo;
+    this.anticipoError.set('');
+  }
+
+  enviarComprobante(): void {
+    const quote = this.selectedQuote();
+    const info = this.anticipo();
+    if (!quote?.idCotizacion || !info || this.anticipoEnviando()) return;
+    if (!this.archivoAnticipo || !this.archivoAnticipo.type.startsWith('image/') || this.archivoAnticipo.size > 5 * 1024 * 1024) {
+      this.anticipoError.set('Adjunta una imagen JPG, PNG o WEBP de hasta 5 MB.');
+      return;
+    }
+    if (this.montoAnticipo == null || !Number.isFinite(this.montoAnticipo)
+        || this.montoAnticipo < info.anticipoMinimo || this.montoAnticipo > (quote.estimatedTotal || 0)) {
+      this.anticipoError.set('El monto debe estar entre el anticipo mínimo y el total cotizado.');
+      return;
+    }
+    this.anticipoEnviando.set(true);
+    this.anticipoError.set('');
+    this.data.enviarComprobante(quote.idCotizacion, this.montoAnticipo, this.referenciaAnticipo, this.archivoAnticipo).subscribe({
+      next: actualizado => {
+        this.anticipo.set(actualizado);
+        this.archivoAnticipo = null;
+        this.referenciaAnticipo = '';
+        this.data.quotes.update(list => list.map(q => q.idCotizacion === quote.idCotizacion ? { ...q, estadoAnticipo: actualizado.estado } : q));
+        this.selectedQuote.update(q => q ? { ...q, estadoAnticipo: actualizado.estado } : q);
+        this.anticipoEnviando.set(false);
+      },
+      error: err => {
+        this.anticipoError.set(err?.error?.message || err?.error?.error || 'No se pudo enviar el comprobante. Revisa los datos e intenta de nuevo.');
+        this.anticipoEnviando.set(false);
+      }
+    });
+  }
+
   openApprovalModal(quote: Quote): void {
     this.approvingQuote.set(quote);
     this.isApprovalModalOpen.set(true);
@@ -664,11 +728,13 @@ export class Portal implements OnInit, OnDestroy {
         }
         this.actionFeedback.set({
           type: 'success',
-          message: `¡Excelente! Has aprobado la cotización ${quote.id}. Nuestro equipo técnico y de taller iniciará la coordinación de producción.`
+          message: `Cotización ${quote.id} aceptada. Ahora puedes enviar el comprobante del anticipo para que Oficina confirme el pedido.`
         });
         const updated: Quote = {
           ...quote,
           status: 'accepted',
+          estadoAnticipo: 'SIN_ENVIAR',
+          pedidoCreado: false,
           editable: false,
           cancelable: false
         };
@@ -678,6 +744,7 @@ export class Portal implements OnInit, OnDestroy {
         this.data.quotes.update(list => list.map(q =>
           (q.idCotizacion && q.idCotizacion === quote.idCotizacion) || q.numericId === quote.numericId ? updated : q
         ));
+        this.cargarAnticipo(targetId);
       },
       error: (err) => {
         this.isActionLoading.set(false);

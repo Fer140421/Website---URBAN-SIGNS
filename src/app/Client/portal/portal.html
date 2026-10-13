@@ -142,7 +142,7 @@
                     <span class="inline-block h-2 w-2 rounded-full bg-[#FFD000] animate-ping"></span>
                   </h3>
                   <p class="text-xs sm:text-sm text-gray-300 mt-0.5">
-                    El taller técnico ha preparado tu presupuesto formal con vigencia de 15 días. Revisa los costos y aprueba tu cotización para programar el inicio del trabajo.
+                    El taller técnico ha preparado tu presupuesto formal con vigencia de 15 días. Revisa los costos, acepta la cotización y luego envía el comprobante del anticipo para confirmar el pedido.
                   </p>
                 </div>
               </div>
@@ -545,7 +545,7 @@
               <span class="text-xl">✨</span>
               <div>
                 <p class="font-bold text-[#FFD000]">Cotización lista para tu aprobación</p>
-                <p class="text-xs text-gray-300 mt-0.5">Esta cotización tiene una vigencia de 15 días. Puedes aprobarla para programar la producción, o rechazarla/cancelarla si decides no continuar.</p>
+                <p class="text-xs text-gray-300 mt-0.5">Esta cotización tiene una vigencia de 15 días. Al aceptarla podrás pagar el anticipo por QR y enviar el comprobante. La producción comenzará después de que Oficina confirme el pago y el pedido.</p>
               </div>
             </div>
           } @else if (quote.status === 'accepted') {
@@ -553,7 +553,11 @@
               <span class="text-xl">✅</span>
               <div>
                 <p class="font-bold text-emerald-300">Cotización aprobada</p>
-                <p class="text-xs text-emerald-300/80 mt-0.5">¡Tu proyecto ha sido aceptado! Puedes revisar su progreso de fabricación en la pestaña <strong class="text-white">Mis pedidos</strong>.</p>
+                @if (quote.pedidoCreado) {
+                  <p class="text-xs text-emerald-300/80 mt-0.5">Tu pedido fue confirmado. Puedes revisar su progreso en <strong class="text-white">Mis pedidos</strong>.</p>
+                } @else {
+                  <p class="text-xs text-emerald-300/80 mt-0.5">Aceptaste el presupuesto. Envía el comprobante del anticipo para que Oficina verifique el pago y confirme tu pedido. La producción empezará después de esa confirmación.</p>
+                }
               </div>
             </div>
           } @else if (quote.status === 'expired') {
@@ -582,6 +586,56 @@
             </div>
           }
         </div>
+
+        @if (quote.status === 'accepted' && !quote.pedidoCreado) {
+          <section class="rounded-2xl border border-[#FFD000]/30 bg-[#FFD000]/5 p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-[#FFD000]">Anticipo para confirmar el pedido</h3>
+              <p class="text-xs text-gray-300 mt-1">Paga con tu aplicación bancaria y envía la imagen del comprobante. Oficina verificará el abono antes de registrar el pedido.</p>
+            </div>
+            @if (anticipoCargando()) {
+              <p class="text-sm text-gray-300">Cargando datos de pago...</p>
+            } @else if (anticipo(); as pago) {
+              <p class="text-sm text-white">Anticipo mínimo: <strong>Bs. {{ pago.anticipoMinimo | number:'1.2-2' }}</strong> (30 % del total).</p>
+              @if (pago.estado === 'PENDIENTE') {
+                <p class="rounded-xl bg-amber-500/15 p-3 text-sm text-amber-200">Comprobante recibido. Oficina está verificando el abono. Aún no se inició la producción.</p>
+              } @else if (pago.estado === 'APROBADO') {
+                <p class="rounded-xl bg-emerald-500/15 p-3 text-sm text-emerald-200">Pago verificado. Oficina está confirmando los datos del pedido; pronto aparecerá en «Mis pedidos».</p>
+              } @else {
+                @if (pago.estado === 'RECHAZADO') {
+                  <p class="rounded-xl bg-red-500/15 p-3 text-sm text-red-200">Comprobante rechazado: {{ pago.motivoRechazo }}. Puedes enviar uno nuevo.</p>
+                }
+                @if (pago.urlQr) {
+                  <div class="flex flex-col sm:flex-row gap-4 items-start">
+                    <img [src]="pago.urlQr" alt="QR de cobro de Urban Signs" class="w-48 h-48 rounded-xl bg-white p-2 object-contain">
+                    <div class="text-xs text-gray-300 space-y-2">
+                      <p>Comprueba en tu banco que el destinatario sea Urban Signs antes de pagar.</p>
+                      <a [href]="pago.urlQr" target="_blank" rel="noopener noreferrer" class="inline-block text-[#FFD000] underline">Abrir o guardar QR</a>
+                    </div>
+                  </div>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="text-xs text-gray-300">Monto pagado (Bs.)
+                      <input type="number" min="0.01" step="0.01" [(ngModel)]="montoAnticipo" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/60 p-3 text-white">
+                    </label>
+                    <label class="text-xs text-gray-300">Referencia bancaria (opcional)
+                      <input type="text" maxlength="100" [(ngModel)]="referenciaAnticipo" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/60 p-3 text-white">
+                    </label>
+                  </div>
+                  <label class="block text-xs text-gray-300">Imagen del comprobante (JPG, PNG o WEBP; máximo 5 MB)
+                    <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarComprobante($event)" class="mt-1 block w-full text-xs text-gray-300">
+                  </label>
+                  <button type="button" (click)="enviarComprobante()" [disabled]="anticipoEnviando()"
+                    class="rounded-xl bg-[#FFD000] px-5 py-3 text-sm font-bold text-black disabled:opacity-50">{{ anticipoEnviando() ? 'Enviando...' : 'Enviar comprobante' }}</button>
+                } @else {
+                  <p class="text-sm text-amber-200">El QR todavía no está disponible. Contacta con Oficina para acordar el anticipo.</p>
+                }
+              }
+            }
+            @if (anticipoError()) {
+              <p class="text-sm text-red-300">{{ anticipoError() }}</p>
+            }
+          </section>
+        }
       </div>
 
       <!-- Footer de acciones -->
@@ -1074,7 +1128,7 @@
           <div>
             <p class="font-semibold text-[#FFD000] mb-0.5">Compromiso y Procedimiento</p>
             <p class="text-gray-300">
-              Al confirmar y aprobar esta cotización, manifiestas tu conformidad con las medidas, especificaciones y costos estipulados. El equipo de taller de Urban Signs comenzará con la preparación técnica para la fabricación de tu pedido.
+              Al aceptar esta cotización, confirmas las medidas, especificaciones y costos. Después podrás enviar el comprobante del anticipo. Oficina verificará el abono antes de crear el pedido y autorizar la producción.
             </p>
           </div>
         </div>
