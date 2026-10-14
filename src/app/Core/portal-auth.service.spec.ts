@@ -30,7 +30,7 @@ describe('Portal session flows', () => {
   it('keeps guests on the public quotation page when refresh is rejected', () => {
     auth.restoreSession().subscribe(result => expect(result).toBeFalse());
     http.expectOne(r => r.url.endsWith('/portal/me')).flush({}, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne(r => r.url.endsWith('/users/refresh')).flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(r => r.url.endsWith('/portal/auth/refresh')).flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(router.navigate).not.toHaveBeenCalled();
     expect(auth.isAuthenticated()).toBeFalse();
   });
@@ -39,14 +39,14 @@ describe('Portal session flows', () => {
     router.url = '/portal/cotizaciones';
     auth.restoreSession().subscribe();
     http.expectOne(r => r.url.endsWith('/portal/me')).flush({}, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne(r => r.url.endsWith('/users/refresh')).flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(r => r.url.endsWith('/portal/auth/refresh')).flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
   });
 
   it('restores a valid cookie session after refreshing it', () => {
     auth.restoreSession().subscribe(result => expect(result).toBeTrue());
     http.expectOne(r => r.url.endsWith('/portal/me')).flush({}, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne(r => r.url.endsWith('/users/refresh')).flush(null);
+    http.expectOne(r => r.url.endsWith('/portal/auth/refresh')).flush(null);
     http.expectOne(r => r.url.endsWith('/portal/me')).flush(profile);
     expect(auth.currentUser()?.name).toBe('Ana Perez');
   });
@@ -56,7 +56,7 @@ describe('Portal session flows', () => {
     http.expectOne(r => r.url.endsWith('/portal/me')).flush(profile);
     auth.logout().subscribe();
     expect(auth.isAuthenticated()).toBeFalse();
-    http.expectOne(r => r.url.endsWith('/users/logout')).flush({}, { status: 500, statusText: 'Server error' });
+    http.expectOne(r => r.url.endsWith('/portal/auth/logout')).flush({}, { status: 500, statusText: 'Server error' });
     auth.restoreSession().subscribe(result => expect(result).toBeFalse());
     const reloaded = TestBed.runInInjectionContext(() => new PortalAuthService());
     reloaded.restoreSession().subscribe(result => expect(result).toBeFalse());
@@ -67,7 +67,7 @@ describe('Portal session flows', () => {
     auth.restoreSession().subscribe(result => expect(result).toBeFalse());
     const pending = http.expectOne(r => r.url.endsWith('/portal/me'));
     auth.logout().subscribe();
-    http.expectOne(r => r.url.endsWith('/users/logout')).flush(null);
+    http.expectOne(r => r.url.endsWith('/portal/auth/logout')).flush(null);
     pending.flush(profile);
     expect(auth.isAuthenticated()).toBeFalse();
   });
@@ -75,9 +75,9 @@ describe('Portal session flows', () => {
   it('does not retry a pending refresh after logout', () => {
     auth.restoreSession().subscribe(result => expect(result).toBeFalse());
     http.expectOne(r => r.url.endsWith('/portal/me')).flush({}, { status: 401, statusText: 'Unauthorized' });
-    const refresh = http.expectOne(r => r.url.endsWith('/users/refresh'));
+    const refresh = http.expectOne(r => r.url.endsWith('/portal/auth/refresh'));
     auth.logout().subscribe();
-    http.expectOne(r => r.url.endsWith('/users/logout')).flush(null);
+    http.expectOne(r => r.url.endsWith('/portal/auth/logout')).flush(null);
     refresh.flush(null);
     http.expectNone(r => r.url.endsWith('/portal/me'));
     expect(auth.isAuthenticated()).toBeFalse();
@@ -85,11 +85,20 @@ describe('Portal session flows', () => {
 
   it('allows an explicit login after logout', () => {
     auth.logout().subscribe();
-    http.expectOne(r => r.url.endsWith('/users/logout')).flush(null);
+    http.expectOne(r => r.url.endsWith('/portal/auth/logout')).flush(null);
     auth.login('ana@example.com', 'password').subscribe();
-    http.expectOne(r => r.url.endsWith('/v1/user/login')).flush(null);
+    http.expectOne(r => r.url.endsWith('/portal/auth/login')).flush(null);
     http.expectOne(r => r.url.endsWith('/portal/me')).flush(profile);
     expect(auth.isAuthenticated()).toBeTrue();
     expect(sessionStorage.getItem('urban-signs-logged-out')).toBeNull();
+  });
+
+  it('shares a single profile request when two views restore at once', () => {
+    const results: boolean[] = [];
+    auth.restoreSession().subscribe(result => results.push(result));
+    auth.restoreSession().subscribe(result => results.push(result));
+    http.expectOne(r => r.url.endsWith('/portal/me')).flush(profile);
+    expect(results).toEqual([true, true]);
+    http.expectNone(r => r.url.endsWith('/portal/me'));
   });
 });

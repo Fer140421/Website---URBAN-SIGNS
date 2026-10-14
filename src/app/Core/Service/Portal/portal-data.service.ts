@@ -50,18 +50,17 @@ export class PortalDataService {
     );
   }
 
-  acceptQuote(id: number): Observable<void> {
-    return this.http.post<void>(`${API_URL}/portal/cotizaciones/${id}/aceptar`, {}, { withCredentials: true });
-  }
-
   getAnticipo(id: number): Observable<PortalAnticipo> {
     return this.http.get<PortalAnticipo>(`${API_URL}/portal/cotizaciones/${id}/anticipo`, { withCredentials: true });
   }
 
-  enviarComprobante(id: number, monto: number, referencia: string, archivo: File): Observable<PortalAnticipo> {
+  guardarDestino(id: number, destino: { direccionDestino: string; latitudDestino: number | null; longitudDestino: number | null }): Observable<void> {
+    return this.http.put<void>(`${API_URL}/portal/cotizaciones/${id}/destino`, destino, { withCredentials: true });
+  }
+
+  enviarComprobante(id: number, monto: number, archivo: File): Observable<PortalAnticipo> {
     const form = new FormData();
     form.append('monto', monto.toFixed(2));
-    form.append('referencia', referencia.trim());
     form.append('archivo', archivo);
     return this.http.post<PortalAnticipo>(`${API_URL}/portal/cotizaciones/${id}/anticipo/comprobante`, form, { withCredentials: true });
   }
@@ -216,6 +215,9 @@ export class PortalDataService {
       cancelable: quote.cancelable !== undefined ? quote.cancelable : (isReview || isQuoted),
       estadoAnticipo: quote.estadoAnticipo,
       pedidoCreado: quote.pedidoCreado,
+      direccionDestino: quote.direccionDestino,
+      latitudDestino: quote.latitudDestino,
+      longitudDestino: quote.longitudDestino,
       items: (quote.items ?? []).map(item => ({
         id: item.id,
         idTrabajo: item.idTrabajo,
@@ -288,6 +290,9 @@ interface PortalQuoteDto {
   archivoReferencia?: string;
   estadoAnticipo?: Quote['estadoAnticipo'];
   pedidoCreado?: boolean;
+  direccionDestino?: string | null;
+  latitudDestino?: number | null;
+  longitudDestino?: number | null;
 }
 
 interface PortalOrderDto {

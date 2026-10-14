@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from "@angular/router";
 import { PortalAuthService } from '../../../portal-auth.service';
 
@@ -11,11 +12,14 @@ import { PortalAuthService } from '../../../portal-auth.service';
 })
 export class HeaderLanding {
   private readonly auth = inject(PortalAuthService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   readonly currentUser = this.auth.currentUser;
  isMobileMenuOpen = false;
   isUserMenuOpen = false;
 
-  constructor(private readonly router: Router) {}
+  constructor(private readonly router: Router) {
+    if (this.isBrowser) this.auth.restoreSession().subscribe();
+  }
 
   menuItems = [
     { id: 'inicio', label: 'Inicio' },

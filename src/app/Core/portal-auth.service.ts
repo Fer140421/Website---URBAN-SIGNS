@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 import { ClientUser } from './Models/client-portal.model';
 import { API_URL } from './config/api.config';
 
@@ -20,6 +20,7 @@ export class PortalAuthService {
   private readonly logoutKey = 'urban-signs-logged-out';
   private loggedOut = this.readLogoutState();
   private generation = 0;
+  private restoreInFlight$: Observable<boolean> | null = null;
   get sessionVersion(): number { return this.generation; }
   readonly currentUser = signal<ClientUser | null>(null);
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
@@ -40,7 +41,15 @@ export class PortalAuthService {
 
   restoreSession(): Observable<boolean> {
     if (this.loggedOut) return of(false);
-    return this.loadProfile().pipe(map(Boolean));
+    if (this.isAuthenticated()) return of(true);
+    if (!this.restoreInFlight$) {
+      this.restoreInFlight$ = this.loadProfile().pipe(
+        map(Boolean),
+        finalize(() => this.restoreInFlight$ = null),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
+    }
+    return this.restoreInFlight$;
   }
 
   refreshSession(): Observable<void> {

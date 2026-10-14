@@ -38,7 +38,6 @@ export class Contact {
 
   onSubmit() {
     if (this.formData.name && this.formData.email && this.formData.message) {
-      console.log('Form submitted:', this.formData);
       this.showSuccessModal.set(true);
       this.resetForm();
     }

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -12,6 +13,7 @@ import { PortalAuthService } from '../../../Core/portal-auth.service';
   styleUrl: './login.css',
 })
 export class Login {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   email = '';
   password = '';
   showPassword = false;
@@ -19,7 +21,13 @@ export class Login {
   errorMessage = '';
   isLoading = false;
 
-  constructor(private readonly auth: PortalAuthService, private readonly router: Router) {}
+  constructor(private readonly auth: PortalAuthService, private readonly router: Router) {
+    if (this.isBrowser) {
+      this.auth.restoreSession().subscribe(active => {
+        if (active) this.router.navigate(['/portal/perfil']);
+      });
+    }
+  }
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
@@ -27,8 +35,8 @@ export class Login {
 
   onSubmit(): void {
     this.errorMessage = '';
-    if (!this.email || this.password.length < 6) {
-      this.errorMessage = 'Ingresa un correo válido y una contraseña de al menos 6 caracteres.';
+    if (!this.email.trim() || !this.password) {
+      this.errorMessage = 'Ingresa tu correo y contraseña.';
       return;
     }
 

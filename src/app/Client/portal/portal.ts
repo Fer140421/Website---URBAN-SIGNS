@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { PortalAuthService } from '../../Core/portal-auth.service';
 import { PortalDataService } from '../../Core/Service/Portal/portal-data.service';
 import { HeaderLanding } from '../../Core/Layout/landing-page/header-landing/header-landing';
+import { GoogleMapPickerComponent } from '../../Core/Components/google-map-picker/google-map-picker.component';
 import { PortalAnticipo, PublicService, Quote, QuoteItem } from '../../Core/Models/client-portal.model';
 
 export interface FormTrabajoItem {
@@ -23,7 +24,7 @@ export interface FormTrabajoItem {
 
 @Component({
   selector: 'app-portal',
-  imports: [CommonModule, FormsModule, HeaderLanding, RouterLink],
+  imports: [CommonModule, FormsModule, HeaderLanding, RouterLink, GoogleMapPickerComponent],
   templateUrl: './portal.html'
 })
 export class Portal implements OnInit, OnDestroy {
@@ -34,6 +35,7 @@ export class Portal implements OnInit, OnDestroy {
   readonly user = this.auth.currentUser;
 
   readonly view = signal<'profile' | 'quotes' | 'orders' | string>('profile');
+  readonly pedidoSeleccionado = signal<string | null>(null);
   private routeSub?: Subscription;
 
   // Catálogo de servicios dinámicos
@@ -96,20 +98,23 @@ export class Portal implements OnInit, OnDestroy {
 
   // Estado del detalle de cotización
   readonly selectedQuote = signal<Quote | null>(null);
+  readonly detailLoading = signal(false);
+  readonly detailError = signal('');
   readonly anticipo = signal<PortalAnticipo | null>(null);
   readonly anticipoCargando = signal(false);
   readonly anticipoEnviando = signal(false);
   readonly anticipoError = signal('');
   montoAnticipo: number | null = null;
-  referenciaAnticipo = '';
+  porcentajeAnticipo: 30 | 50 | 100 | null = 30;
+  direccionDestino = '';
+  latitudDestino: number | null = null;
+  longitudDestino: number | null = null;
+  guardandoDestino = false;
   archivoAnticipo: File | null = null;
-  readonly isDetailModalOpen = signal<boolean>(false);
+  readonly comprobantePreview = signal<string | null>(null);
+  readonly approvalStep = signal<1 | 2>(1);
   readonly isActionLoading = signal<boolean>(false);
   readonly actionFeedback = signal<{ type: 'success' | 'error'; message: string } | null>(null);
-
-  // Modal de aprobación formal de cotización
-  readonly approvingQuote = signal<Quote | null>(null);
-  readonly isApprovalModalOpen = signal<boolean>(false);
 
   // Modal de confirmación para acciones críticas (cancelar, rechazar)
   readonly confirmModal = signal<{
@@ -173,6 +178,24 @@ export class Portal implements OnInit, OnDestroy {
         this.data.loadQuotes().subscribe();
       } else if (currentView === 'orders') {
         this.data.loadOrders().subscribe();
+      } else if (currentView === 'quote-detail') {
+        const quoteId = Number(this.route.snapshot.paramMap.get('quoteId'));
+        this.approvalStep.set(this.route.snapshot.queryParamMap.get('pago') === '1' ? 2 : 1);
+        this.detailLoading.set(true);
+        this.data.getQuote(quoteId).subscribe({
+          next: quote => {
+            this.selectedQuote.set(quote);
+            this.direccionDestino = quote.direccionDestino || '';
+            this.latitudDestino = quote.latitudDestino ?? null;
+            this.longitudDestino = quote.longitudDestino ?? null;
+            this.detailLoading.set(false);
+            if (quote.status === 'accepted' && quote.idCotizacion) this.cargarAnticipo(quote.idCotizacion);
+          },
+          error: () => {
+            this.detailError.set('No se pudo cargar esta cotización. Regresa a Mis cotizaciones e inténtalo de nuevo.');
+            this.detailLoading.set(false);
+          }
+        });
       }
     });
   }
@@ -199,19 +222,86 @@ export class Portal implements OnInit, OnDestroy {
   // DETALLE
   // ==========================================
   openQuoteDetail(quote: Quote): void {
+    this.limpiarComprobantePreview();
+    this.approvalStep.set(1);
     this.selectedQuote.set(quote);
+    this.direccionDestino = quote.direccionDestino || '';
+    this.latitudDestino = quote.latitudDestino ?? null;
+    this.longitudDestino = quote.longitudDestino ?? null;
     this.anticipo.set(null);
     this.anticipoError.set('');
-    if (quote.status === 'accepted' && quote.idCotizacion) this.cargarAnticipo(quote.idCotizacion);
-    this.isDetailModalOpen.set(true);
     this.actionFeedback.set(null);
+    this.router.navigate(['/portal/cotizaciones', quote.idCotizacion || quote.numericId]);
+  }
+
+  pagarAhora(quote: Quote): void {
+    this.approvalStep.set(2);
+    this.limpiarComprobantePreview();
+    this.selectedQuote.set(quote);
+    this.direccionDestino = quote.direccionDestino || '';
+    this.latitudDestino = quote.latitudDestino ?? null;
+    this.longitudDestino = quote.longitudDestino ?? null;
+    this.anticipo.set(null);
+    this.anticipoError.set('');
+    this.actionFeedback.set(null);
+    this.router.navigate(['/portal/cotizaciones', quote.idCotizacion || quote.numericId], { queryParams: { pago: 1 } });
+  }
+
+  tienePagoRegistrado(quote: Quote): boolean {
+    return quote.status === 'accepted'
+      && ['PENDIENTE', 'APROBADO', 'RECHAZADO'].includes(quote.estadoAnticipo || '');
+  }
+
+  abrirDetallePagoDesdeCard(quote: Quote, event: MouseEvent): void {
+    if (!this.tienePagoRegistrado(quote)) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('button, a, input, label')) return;
+    this.openQuoteDetail(quote);
+  }
+
+  verDetallesPedido(quote: Quote): void {
+    this.pedidoSeleccionado.set(quote.id);
+    this.router.navigate(['/portal/pedidos']);
+  }
+
+  urlMapaDestino(): string | null {
+    if (this.latitudDestino == null || this.longitudDestino == null) return null;
+    const lat = Number(this.latitudDestino), lon = Number(this.longitudDestino);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+    return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+  }
+
+  guardarUbicacion(): void {
+    const quote = this.selectedQuote();
+    if (!quote?.idCotizacion || this.guardandoDestino) return;
+    if ((this.latitudDestino == null) !== (this.longitudDestino == null)) {
+      this.actionFeedback.set({ type: 'error', message: 'Completa ambas coordenadas o deja las dos vacías.' }); return;
+    }
+    this.guardandoDestino = true;
+    this.data.guardarDestino(quote.idCotizacion, { direccionDestino: this.direccionDestino.trim(), latitudDestino: this.latitudDestino, longitudDestino: this.longitudDestino }).subscribe({
+      next: () => {
+        const cambios = { direccionDestino: this.direccionDestino.trim(), latitudDestino: this.latitudDestino, longitudDestino: this.longitudDestino };
+        this.selectedQuote.update(q => q ? { ...q, ...cambios } : q);
+        this.data.quotes.update(qs => qs.map(q => q.idCotizacion === quote.idCotizacion ? { ...q, ...cambios } : q));
+        this.actionFeedback.set({ type: 'success', message: 'Ubicación guardada. Oficina también podrá revisarla antes de crear el pedido.' });
+        this.guardandoDestino = false;
+      },
+      error: err => { this.actionFeedback.set({ type: 'error', message: err?.error?.message || 'No se pudo guardar la ubicación.' }); this.guardandoDestino = false; }
+    });
+  }
+
+  requierePago(quote: Quote): boolean {
+    return quote.status === 'accepted' && !quote.pedidoCreado
+      && (!quote.estadoAnticipo || quote.estadoAnticipo === 'SIN_ENVIAR' || quote.estadoAnticipo === 'RECHAZADO');
   }
 
   closeQuoteDetail(): void {
-    this.isDetailModalOpen.set(false);
+    this.limpiarComprobantePreview();
+    this.archivoAnticipo = null;
     this.selectedQuote.set(null);
     this.anticipo.set(null);
     this.actionFeedback.set(null);
+    this.router.navigate(['/portal/cotizaciones']);
   }
 
   // ==========================================
@@ -376,7 +466,7 @@ export class Portal implements OnInit, OnDestroy {
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
         descripcion: t.descripcion || '',
-        material: t.material ? t.material.trim() : '',
+        material: '',
         file: t.file,
         archivoReferencia: t.archivoReferencia
       }))
@@ -557,7 +647,7 @@ export class Portal implements OnInit, OnDestroy {
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
         descripcion: t.descripcion || '',
-        material: t.material ? t.material.trim() : '',
+        material: '',
         file: t.file,
         archivoReferencia: t.archivoReferencia
       }))
@@ -648,7 +738,7 @@ export class Portal implements OnInit, OnDestroy {
     this.data.getAnticipo(idCotizacion).subscribe({
       next: info => {
         this.anticipo.set(info);
-        this.montoAnticipo = info.anticipoMinimo;
+        this.seleccionarPorcentajeAnticipo(30);
         this.anticipoCargando.set(false);
       },
       error: () => {
@@ -659,16 +749,62 @@ export class Portal implements OnInit, OnDestroy {
   }
 
   seleccionarComprobante(event: Event): void {
-    const archivo = (event.target as HTMLInputElement).files?.[0] || null;
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0] || null;
+    input.value = '';
+    this.limpiarComprobantePreview();
     this.archivoAnticipo = archivo;
+    if (archivo && ['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) && archivo.size <= 5 * 1024 * 1024) {
+      this.comprobantePreview.set(URL.createObjectURL(archivo));
+    }
     this.anticipoError.set('');
+  }
+
+  private limpiarComprobantePreview(): void {
+    const url = this.comprobantePreview();
+    if (url) URL.revokeObjectURL(url);
+    this.comprobantePreview.set(null);
+  }
+
+  continuarAlPago(): void {
+    const quote = this.selectedQuote();
+    if (!quote?.idCotizacion || quote.status !== 'quoted') return;
+    this.approvalStep.set(2);
+    this.router.navigate([], { relativeTo: this.route, queryParams: { pago: 1 }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.cargarAnticipo(quote.idCotizacion);
+  }
+
+  volverARevisionCotizacion(): void {
+    this.approvalStep.set(1);
+    this.router.navigate([], { relativeTo: this.route, queryParams: { pago: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  seleccionarPorcentajeAnticipo(porcentaje: 30 | 50 | 100): void {
+    this.porcentajeAnticipo = porcentaje;
+    const total = this.selectedQuote()?.estimatedTotal || 0;
+    this.montoAnticipo = porcentaje === 100 ? total : Math.ceil(total * porcentaje) / 100;
+  }
+
+  async descargarQr(url: string): Promise<void> {
+    try {
+      const respuesta = await fetch(url);
+      if (!respuesta.ok) throw new Error('No se pudo descargar el QR');
+      const archivo = URL.createObjectURL(await respuesta.blob());
+      const enlace = document.createElement('a');
+      enlace.href = archivo;
+      enlace.download = 'qr-urban-signs.png';
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(archivo), 1000);
+    } catch {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
   }
 
   enviarComprobante(): void {
     const quote = this.selectedQuote();
     const info = this.anticipo();
     if (!quote?.idCotizacion || !info || this.anticipoEnviando()) return;
-    if (!this.archivoAnticipo || !this.archivoAnticipo.type.startsWith('image/') || this.archivoAnticipo.size > 5 * 1024 * 1024) {
+    if (!this.archivoAnticipo || !['image/jpeg', 'image/png', 'image/webp'].includes(this.archivoAnticipo.type) || this.archivoAnticipo.size > 5 * 1024 * 1024) {
       this.anticipoError.set('Adjunta una imagen JPG, PNG o WEBP de hasta 5 MB.');
       return;
     }
@@ -679,13 +815,14 @@ export class Portal implements OnInit, OnDestroy {
     }
     this.anticipoEnviando.set(true);
     this.anticipoError.set('');
-    this.data.enviarComprobante(quote.idCotizacion, this.montoAnticipo, this.referenciaAnticipo, this.archivoAnticipo).subscribe({
+    this.data.enviarComprobante(quote.idCotizacion, this.montoAnticipo, this.archivoAnticipo).subscribe({
       next: actualizado => {
         this.anticipo.set(actualizado);
         this.archivoAnticipo = null;
-        this.referenciaAnticipo = '';
-        this.data.quotes.update(list => list.map(q => q.idCotizacion === quote.idCotizacion ? { ...q, estadoAnticipo: actualizado.estado } : q));
-        this.selectedQuote.update(q => q ? { ...q, estadoAnticipo: actualizado.estado } : q);
+        this.limpiarComprobantePreview();
+        this.data.quotes.update(list => list.map(q => q.idCotizacion === quote.idCotizacion ? { ...q, status: 'accepted', estadoAnticipo: actualizado.estado, editable: false, cancelable: false } : q));
+        this.selectedQuote.update(q => q ? { ...q, status: 'accepted', estadoAnticipo: actualizado.estado, editable: false, cancelable: false } : q);
+        this.actionFeedback.set({ type: 'success', message: 'Comprobante enviado. Oficina verificará el pago antes de confirmar el pedido.' });
         this.anticipoEnviando.set(false);
       },
       error: err => {
@@ -695,71 +832,12 @@ export class Portal implements OnInit, OnDestroy {
     });
   }
 
-  openApprovalModal(quote: Quote): void {
-    this.approvingQuote.set(quote);
-    this.isApprovalModalOpen.set(true);
-    this.actionFeedback.set(null);
-  }
-
-  closeApprovalModal(): void {
-    if (this.isActionLoading()) return;
-    this.isApprovalModalOpen.set(false);
-    this.approvingQuote.set(null);
-  }
-
-  confirmApproveQuote(): void {
-    const quote = this.approvingQuote();
-    if (!quote) return;
-    this.acceptQuote(quote, true);
-  }
-
-  acceptQuote(quote: Quote, fromApprovalModal = false): void {
-    if (this.isActionLoading()) return;
-    this.isActionLoading.set(true);
-    this.actionFeedback.set(null);
-
-    const targetId = quote.idCotizacion || quote.numericId;
-
-    this.data.acceptQuote(targetId).subscribe({
-      next: () => {
-        this.isActionLoading.set(false);
-        if (fromApprovalModal) {
-          this.closeApprovalModal();
-        }
-        this.actionFeedback.set({
-          type: 'success',
-          message: `Cotización ${quote.id} aceptada. Ahora puedes enviar el comprobante del anticipo para que Oficina confirme el pedido.`
-        });
-        const updated: Quote = {
-          ...quote,
-          status: 'accepted',
-          estadoAnticipo: 'SIN_ENVIAR',
-          pedidoCreado: false,
-          editable: false,
-          cancelable: false
-        };
-        if (this.selectedQuote() && ((this.selectedQuote()!.idCotizacion && this.selectedQuote()!.idCotizacion === quote.idCotizacion) || this.selectedQuote()!.numericId === quote.numericId)) {
-          this.selectedQuote.set(updated);
-        }
-        this.data.quotes.update(list => list.map(q =>
-          (q.idCotizacion && q.idCotizacion === quote.idCotizacion) || q.numericId === quote.numericId ? updated : q
-        ));
-        this.cargarAnticipo(targetId);
-      },
-      error: (err) => {
-        this.isActionLoading.set(false);
-        let msg = 'No se pudo procesar la aprobación en este momento.';
-        if (err.status === 409) {
-          msg = 'Esta cotización ya fue procesada anteriormente.';
-        } else if (err.status === 400 && err.error?.message?.includes('caducad')) {
-          msg = 'Esta cotización superó su vigencia de 15 días y ha caducado. No puede ser aceptada.';
-          const updated: Quote = { ...quote, status: 'expired', editable: false, cancelable: false };
-          if (this.selectedQuote()) this.selectedQuote.set(updated);
-          this.data.quotes.update(list => list.map(q => q.numericId === quote.numericId ? updated : q));
-        }
-        this.actionFeedback.set({ type: 'error', message: msg });
-      }
-    });
+  getQuoteProgressLabel(quote: Quote): string {
+    if (quote.status !== 'accepted') return this.getStatusLabel(quote.status);
+    if (quote.pedidoCreado) return 'Pedido confirmado';
+    if (quote.estadoAnticipo === 'APROBADO') return 'Pago verificado, pedido pendiente';
+    if (quote.estadoAnticipo === 'PENDIENTE') return 'Pago en verificación';
+    return 'Cotización aceptada, pago pendiente';
   }
 
   rejectQuote(quote: Quote): void {

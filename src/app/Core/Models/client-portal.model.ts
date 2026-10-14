@@ -57,11 +57,16 @@ export interface Quote {
   cancelable?: boolean;
   estadoAnticipo?: 'SIN_ENVIAR' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO' | null;
   pedidoCreado?: boolean;
+  direccionDestino?: string | null;
+  latitudDestino?: number | null;
+  longitudDestino?: number | null;
 }
 
 export interface PortalAnticipo {
   anticipoMinimo: number;
+  montoDeclarado: number | null;
   urlQr: string | null;
+    fechaVencimientoQr: string | null;
   estado: 'SIN_ENVIAR' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
   urlComprobante: string | null;
   motivoRechazo: string | null;

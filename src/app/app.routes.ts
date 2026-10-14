@@ -46,6 +46,12 @@ export const routes: Routes = [
     redirectTo: 'portal/perfil'
   },
   {
+    path: 'portal/cotizaciones/:quoteId',
+    canActivate: [portalGuard],
+    loadComponent: () => import('./Client/portal/portal').then(m => m.Portal),
+    data: { view: 'quote-detail' }
+  },
+  {
     path: 'portal/cotizaciones',
     canActivate: [portalGuard],
     loadComponent: () => import('./Client/portal/portal').then(m => m.Portal),

@@ -1,5 +1,6 @@
 <app-header-landing></app-header-landing>
 
+@if (view() !== 'quote-detail') {
 <main class="min-h-screen bg-[#080808] px-4 pb-12 pt-28 text-white sm:px-6">
   <div class="mx-auto max-w-6xl">
     <header class="mb-8 rounded-3xl border border-gray-800 bg-gradient-to-r from-gray-900 to-black p-6">
@@ -111,7 +112,7 @@
                       [class.border]="true"
                       [class.border-gray-800]="statusFilter() !== 'accepted'"
                       class="rounded-xl px-3.5 py-1.5 transition flex items-center gap-1.5 hover:text-emerald-300">
-                Aprobadas <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold bg-emerald-500/20 text-emerald-300">{{ countAccepted() }}</span>
+                En trámite <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold bg-emerald-500/20 text-emerald-300">{{ countAccepted() }}</span>
               </button>
 
               <button type="button" (click)="statusFilter.set('closed')"
@@ -164,8 +165,12 @@
             </div>
           } @else {
             <section class="space-y-4">
-              @for (quote of filteredQuotes(); track quote.id) {
-                <article class="rounded-2xl border border-gray-800 bg-gray-900/40 p-5 sm:flex sm:items-center sm:justify-between hover:border-gray-700 transition">
+               @for (quote of filteredQuotes(); track quote.id) {
+                <article class="rounded-2xl border border-gray-800 bg-gray-900/40 p-5 sm:flex sm:items-center sm:justify-between hover:border-gray-700 transition"
+                         (click)="abrirDetallePagoDesdeCard(quote, $event)"
+                         [class.cursor-pointer]="tienePagoRegistrado(quote)"
+                         [class.hover:border-[#FFD000]]="tienePagoRegistrado(quote)"
+                         [attr.aria-label]="tienePagoRegistrado(quote) ? 'Ver detalle del pago y comprobante de ' + quote.title : null">
                   <div class="flex-1 pr-4">
                     <div class="flex flex-wrap items-center gap-2">
                       <p class="text-sm font-semibold text-[#FFD000]">{{ quote.id }} · {{ quote.service }}</p>
@@ -212,17 +217,17 @@
                           [class.bg-amber-500/20]="quote.status === 'review' || quote.status === 'pending'"
                           [class.text-amber-400]="quote.status === 'review' || quote.status === 'pending'"
                           [class.border-amber-500/30]="quote.status === 'review' || quote.status === 'pending'">
-                      {{ getStatusLabel(quote.status) }}
+                      {{ getQuoteProgressLabel(quote) }}
                     </span>
 
                     <!-- Acciones rápidas -->
                     <div class="flex flex-wrap items-center gap-2">
                       @if (quote.status === 'quoted') {
-                        <button type="button" (click)="openApprovalModal(quote)"
+                        <button type="button" (click)="openQuoteDetail(quote)"
                                 title="Aprobar cotización formal"
                                 class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFD000] px-3.5 py-2 text-xs font-bold text-black transition hover:bg-[#ffdc40] shadow-md shadow-[#FFD000]/20">
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                          Aprobar Cotización
+                          Revisar y aprobar
                         </button>
                       }
 
@@ -244,11 +249,23 @@
                         </button>
                       }
 
-                      <button type="button" (click)="openQuoteDetail(quote)"
-                              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gray-800 px-4 py-2 text-xs font-bold text-white transition hover:bg-[#FFD000] hover:text-black">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                        Ver Detalle
-                      </button>
+                      @if (quote.pedidoCreado) {
+                        <button type="button" (click)="verDetallesPedido(quote)"
+                                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gray-800 px-4 py-2 text-xs font-bold text-white transition hover:bg-[#FFD000] hover:text-black">
+                          Ver detalles
+                        </button>
+                      } @else if (requierePago(quote)) {
+                        <button type="button" (click)="pagarAhora(quote)"
+                                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFD000] px-4 py-2 text-xs font-bold text-black transition hover:bg-[#ffdc40]">
+                          Pagar ahora
+                        </button>
+                      } @else if (quote.status === 'accepted' && quote.estadoAnticipo === 'PENDIENTE') {
+                        <span class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200">Pago en verificación</span>
+                        <button type="button" (click)="openQuoteDetail(quote)" class="rounded-xl border border-gray-700 px-4 py-2 text-xs font-semibold text-white hover:border-[#FFD000]">Ver pago y comprobante</button>
+                      } @else if (quote.status === 'accepted' && quote.estadoAnticipo === 'APROBADO') {
+                        <span class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-200">Pago verificado · pedido pendiente</span>
+                        <button type="button" (click)="openQuoteDetail(quote)" class="rounded-xl border border-gray-700 px-4 py-2 text-xs font-semibold text-white hover:border-[#FFD000]">Ver pago y comprobante</button>
+                      }
                     </div>
                   </div>
                 </article>
@@ -276,7 +293,10 @@
           } @else {
             <section class="space-y-4">
               @for (order of data.orders(); track order.id) {
-                <article class="rounded-2xl border border-gray-800 bg-gray-900/40 p-5">
+                <article class="rounded-2xl border border-gray-800 bg-gray-900/40 p-5 transition"
+                         [class.border-[#FFD000]]="pedidoSeleccionado() === order.quoteId"
+                         [class.ring-1]="pedidoSeleccionado() === order.quoteId"
+                         [class.ring-[#FFD000]]="pedidoSeleccionado() === order.quoteId">
                   <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p class="text-sm text-[#FFD000]">{{ order.id }} · {{ order.service }}</p>
@@ -327,15 +347,14 @@
     </div>
   </div>
 </main>
+}
 
 <!-- ======================================================== -->
-<!-- MODAL DE DETALLE DE COTIZACIÓN                           -->
+<!-- PANTALLA DE DETALLE Y PAGO DE COTIZACIÓN                  -->
 <!-- ======================================================== -->
-@if (isDetailModalOpen() && selectedQuote(); as quote) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
-       (click)="closeQuoteDetail()">
-    <div class="relative w-full max-w-3xl rounded-3xl border border-gray-800 bg-[#0d0d10] p-5 sm:p-8 shadow-2xl text-white my-8 max-h-[92vh] flex flex-col"
-         (click)="$event.stopPropagation()">
+@if (view() === 'quote-detail' && selectedQuote(); as quote) {
+  <main class="min-h-screen bg-[#080808] px-4 pb-12 pt-28 text-white sm:px-6">
+    <div class="mx-auto max-w-3xl rounded-3xl border border-gray-800 bg-[#0d0d10] p-5 shadow-2xl sm:p-8">
 
       <!-- Header del modal -->
       <div class="flex items-start justify-between gap-4 pb-4 border-b border-gray-800 flex-shrink-0">
@@ -363,7 +382,7 @@
                   [class.bg-amber-500/20]="quote.status === 'review' || quote.status === 'pending'"
                   [class.text-amber-400]="quote.status === 'review' || quote.status === 'pending'"
                   [class.border-amber-500/30]="quote.status === 'review' || quote.status === 'pending'">
-              {{ getStatusLabel(quote.status) }}
+              {{ getQuoteProgressLabel(quote) }}
             </span>
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-white">{{ quote.title }}</h2>
@@ -379,7 +398,13 @@
       </div>
 
       <!-- Contenido scrollable -->
-      <div class="overflow-y-auto space-y-6 pt-5 pr-1 flex-1">
+      <div class="space-y-6 pt-5 pr-1">
+        @if (quote.status === 'quoted') {
+          <div class="grid grid-cols-2 gap-2 text-center text-xs font-bold" aria-label="Pasos para aprobar la cotización">
+            <div class="rounded-xl border p-3" [class.border-[#FFD000]]="approvalStep() === 1" [class.text-[#FFD000]]="approvalStep() === 1" [class.border-gray-700]="approvalStep() !== 1">1. Revisar cotización</div>
+            <div class="rounded-xl border p-3" [class.border-[#FFD000]]="approvalStep() === 2" [class.text-[#FFD000]]="approvalStep() === 2" [class.border-gray-700]="approvalStep() !== 2">2. Pago y comprobante</div>
+          </div>
+        }
         <!-- Alerta de feedback de acción -->
         @if (actionFeedback(); as fb) {
           <div class="rounded-xl p-4 text-sm font-medium border"
@@ -405,7 +430,7 @@
           </div>
           <div>
             <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Estado</p>
-            <p class="text-sm font-semibold text-[#FFD000] mt-1">{{ getStatusLabel(quote.status) }}</p>
+            <p class="text-sm font-semibold text-[#FFD000] mt-1">{{ getQuoteProgressLabel(quote) }}</p>
           </div>
           <div>
             <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Total Cotizado</p>
@@ -415,6 +440,7 @@
           </div>
         </div>
 
+        @if (quote.status !== 'quoted' || approvalStep() === 1) {
         <!-- Imagen de referencia del cliente -->
         @if (quote.referenceImage) {
           <div class="rounded-2xl border border-gray-800 bg-gray-900/30 p-4 flex flex-col sm:flex-row items-center gap-4">
@@ -476,7 +502,7 @@
                           }
                           <div>
                             <p class="font-semibold text-white">{{ item.service }}</p>
-                            @if (item.material) {
+                            @if ((quote.status === 'quoted' || quote.status === 'accepted') && item.material) {
                               <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-[#FFD000]/15 text-[#FFD000] border border-[#FFD000]/30">
                                 Material: {{ item.material }}
                               </span>
@@ -545,18 +571,18 @@
               <span class="text-xl">✨</span>
               <div>
                 <p class="font-bold text-[#FFD000]">Cotización lista para tu aprobación</p>
-                <p class="text-xs text-gray-300 mt-0.5">Esta cotización tiene una vigencia de 15 días. Al aceptarla podrás pagar el anticipo por QR y enviar el comprobante. La producción comenzará después de que Oficina confirme el pago y el pedido.</p>
+                 <p class="text-xs text-gray-300 mt-0.5">Revisa los trabajos, materiales y precios. Al confirmar pasarás al pago. La cotización se aceptará cuando envíes el comprobante; Oficina verificará el pago antes de confirmar el pedido.</p>
               </div>
             </div>
           } @else if (quote.status === 'accepted') {
             <div class="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-200 flex items-start gap-3">
               <span class="text-xl">✅</span>
               <div>
-                <p class="font-bold text-emerald-300">Cotización aprobada</p>
+                 <p class="font-bold text-emerald-300">{{ getQuoteProgressLabel(quote) }}</p>
                 @if (quote.pedidoCreado) {
                   <p class="text-xs text-emerald-300/80 mt-0.5">Tu pedido fue confirmado. Puedes revisar su progreso en <strong class="text-white">Mis pedidos</strong>.</p>
                 } @else {
-                  <p class="text-xs text-emerald-300/80 mt-0.5">Aceptaste el presupuesto. Envía el comprobante del anticipo para que Oficina verifique el pago y confirme tu pedido. La producción empezará después de esa confirmación.</p>
+                   <p class="text-xs text-emerald-300/80 mt-0.5">Oficina debe verificar el abono y confirmar el pedido antes de iniciar la producción.</p>
                 }
               </div>
             </div>
@@ -586,8 +612,27 @@
             </div>
           }
         </div>
+        }
 
-        @if (quote.status === 'accepted' && !quote.pedidoCreado) {
+        @if ((quote.status === 'quoted' || quote.status === 'accepted') && !quote.pedidoCreado) {
+          <section class="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-4 sm:p-5 space-y-3">
+            <div><h3 class="font-bold text-sky-200">Ubicación de entrega o instalación</h3><p class="mt-1 text-xs text-gray-300">Puedes registrarla ahora o dejar que Oficina la defina antes de crear el pedido.</p></div>
+            <label class="block text-xs text-gray-300">Dirección o referencia
+              <input [(ngModel)]="direccionDestino" maxlength="500" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/50 p-3 text-white" placeholder="Calle, zona, número o referencia">
+            </label>
+            <div><p class="mb-2 text-xs text-gray-300">Toca el mapa para colocar el punto o arrastra el marcador:</p>
+              <app-google-map-picker [latitud]="latitudDestino" [longitud]="longitudDestino" (ubicacionSeleccionada)="latitudDestino = $event.latitud; longitudDestino = $event.longitud"></app-google-map-picker>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs text-gray-300">Latitud<input type="number" step="any" min="-90" max="90" [(ngModel)]="latitudDestino" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/50 p-3 text-white" placeholder="-21.53549"></label>
+              <label class="text-xs text-gray-300">Longitud<input type="number" step="any" min="-180" max="180" [(ngModel)]="longitudDestino" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/50 p-3 text-white" placeholder="-64.72956"></label>
+            </div>
+            @if (urlMapaDestino(); as mapa) { <a [href]="mapa" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-semibold text-sky-300 underline">Ver punto en el mapa</a> }
+            <button type="button" (click)="guardarUbicacion()" [disabled]="guardandoDestino" class="rounded-xl border border-sky-300/40 px-4 py-2 text-sm font-bold text-sky-200 disabled:opacity-50">{{ guardandoDestino ? 'Guardando...' : 'Guardar ubicación' }}</button>
+          </section>
+        }
+
+        @if (((quote.status === 'quoted' && approvalStep() === 2) || quote.status === 'accepted') && !quote.pedidoCreado) {
           <section class="rounded-2xl border border-[#FFD000]/30 bg-[#FFD000]/5 p-4 sm:p-5 space-y-4">
             <div>
               <h3 class="font-bold text-[#FFD000]">Anticipo para confirmar el pedido</h3>
@@ -596,7 +641,16 @@
             @if (anticipoCargando()) {
               <p class="text-sm text-gray-300">Cargando datos de pago...</p>
             } @else if (anticipo(); as pago) {
-              <p class="text-sm text-white">Anticipo mínimo: <strong>Bs. {{ pago.anticipoMinimo | number:'1.2-2' }}</strong> (30 % del total).</p>
+              <p class="text-sm text-white">Paga al menos el <strong>30 %</strong> del total: <strong>Bs. {{ pago.anticipoMinimo | number:'1.2-2' }}</strong>. También puedes pagar el 50 % o el 100 %.</p>
+              @if (pago.montoDeclarado != null) {
+                <p class="rounded-xl border border-gray-700 bg-black/30 p-3 text-sm text-white">Importe que reportaste: <strong class="text-[#FFD000]">Bs. {{ pago.montoDeclarado | number:'1.2-2' }}</strong></p>
+              }
+              @if (pago.urlComprobante) {
+                <a [href]="pago.urlComprobante" target="_blank" rel="noopener noreferrer" class="block rounded-xl border border-gray-700 bg-black/30 p-3 text-sm text-sky-300 underline">
+                  <span class="mb-2 block">Ver imagen del comprobante enviado</span>
+                  <img [src]="pago.urlComprobante" alt="Comprobante de pago enviado" class="max-h-72 w-full rounded-lg object-contain">
+                </a>
+              }
               @if (pago.estado === 'PENDIENTE') {
                 <p class="rounded-xl bg-amber-500/15 p-3 text-sm text-amber-200">Comprobante recibido. Oficina está verificando el abono. Aún no se inició la producción.</p>
               } @else if (pago.estado === 'APROBADO') {
@@ -606,26 +660,51 @@
                   <p class="rounded-xl bg-red-500/15 p-3 text-sm text-red-200">Comprobante rechazado: {{ pago.motivoRechazo }}. Puedes enviar uno nuevo.</p>
                 }
                 @if (pago.urlQr) {
-                  <div class="flex flex-col sm:flex-row gap-4 items-start">
-                    <img [src]="pago.urlQr" alt="QR de cobro de Urban Signs" class="w-48 h-48 rounded-xl bg-white p-2 object-contain">
-                    <div class="text-xs text-gray-300 space-y-2">
-                      <p>Comprueba en tu banco que el destinatario sea Urban Signs antes de pagar.</p>
-                      <a [href]="pago.urlQr" target="_blank" rel="noopener noreferrer" class="inline-block text-[#FFD000] underline">Abrir o guardar QR</a>
+                  <div class="flex flex-col items-center gap-3 text-center">
+                    <img [src]="pago.urlQr" alt="QR de cobro de Urban Signs" class="h-64 w-64 rounded-xl bg-white p-3 object-contain sm:h-80 sm:w-80">
+                    <p class="text-xs text-gray-300">Comprueba en tu banco que el destinatario sea Urban Signs antes de pagar.</p>
+                    @if (pago.fechaVencimientoQr) {
+                      <p class="text-xs text-amber-200">QR válido hasta el {{ pago.fechaVencimientoQr | date:'dd/MM/yyyy' }}.</p>
+                    }
+                    <div class="flex flex-wrap justify-center gap-4 text-sm">
+                      <a [href]="pago.urlQr" target="_blank" rel="noopener noreferrer" class="text-[#FFD000] underline">Ampliar QR</a>
+                      <button type="button" (click)="descargarQr(pago.urlQr)" class="text-[#FFD000] underline">Descargar QR</button>
                     </div>
                   </div>
-                  <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="text-xs text-gray-300">Monto pagado (Bs.)
-                      <input type="number" min="0.01" step="0.01" [(ngModel)]="montoAnticipo" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/60 p-3 text-white">
-                    </label>
-                    <label class="text-xs text-gray-300">Referencia bancaria (opcional)
-                      <input type="text" maxlength="100" [(ngModel)]="referenciaAnticipo" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/60 p-3 text-white">
-                    </label>
+                  <div class="space-y-2">
+                    <p class="text-xs font-semibold text-gray-300">Selecciona cuánto pagarás ahora</p>
+                    <div class="grid grid-cols-3 gap-2">
+                      <button type="button" (click)="seleccionarPorcentajeAnticipo(30)" [attr.aria-pressed]="porcentajeAnticipo === 30" [class.border-[#FFD000]]="porcentajeAnticipo === 30" [class.bg-[#FFD000]/15]="porcentajeAnticipo === 30" [class.text-[#FFD000]]="porcentajeAnticipo === 30" [class.ring-2]="porcentajeAnticipo === 30" [class.ring-[#FFD000]/40]="porcentajeAnticipo === 30" class="rounded-xl border border-gray-600 p-3 text-sm text-white transition">
+                        30 % <span class="block text-xs">Bs. {{ pago.anticipoMinimo | number:'1.2-2' }}</span>
+                        @if (porcentajeAnticipo === 30) { <span class="mt-1 block text-[10px] font-bold">✓ Seleccionado</span> }
+                      </button>
+                      <button type="button" (click)="seleccionarPorcentajeAnticipo(50)" [attr.aria-pressed]="porcentajeAnticipo === 50" [class.border-[#FFD000]]="porcentajeAnticipo === 50" [class.bg-[#FFD000]/15]="porcentajeAnticipo === 50" [class.text-[#FFD000]]="porcentajeAnticipo === 50" [class.ring-2]="porcentajeAnticipo === 50" [class.ring-[#FFD000]/40]="porcentajeAnticipo === 50" class="rounded-xl border border-gray-600 p-3 text-sm text-white transition">
+                        50 % <span class="block text-xs">Bs. {{ (quote.estimatedTotal || 0) * 0.5 | number:'1.2-2' }}</span>
+                        @if (porcentajeAnticipo === 50) { <span class="mt-1 block text-[10px] font-bold">✓ Seleccionado</span> }
+                      </button>
+                      <button type="button" (click)="seleccionarPorcentajeAnticipo(100)" [attr.aria-pressed]="porcentajeAnticipo === 100" [class.border-[#FFD000]]="porcentajeAnticipo === 100" [class.bg-[#FFD000]/15]="porcentajeAnticipo === 100" [class.text-[#FFD000]]="porcentajeAnticipo === 100" [class.ring-2]="porcentajeAnticipo === 100" [class.ring-[#FFD000]/40]="porcentajeAnticipo === 100" class="rounded-xl border border-gray-600 p-3 text-sm text-white transition">
+                        100 % <span class="block text-xs">Bs. {{ quote.estimatedTotal | number:'1.2-2' }}</span>
+                        @if (porcentajeAnticipo === 100) { <span class="mt-1 block text-[10px] font-bold">✓ Seleccionado</span> }
+                      </button>
+                    </div>
+                    <p class="text-xs text-[#FFD000]" aria-live="polite">Opción seleccionada: {{ porcentajeAnticipo ? porcentajeAnticipo + '%' : 'monto personalizado' }}</p>
                   </div>
-                  <label class="block text-xs text-gray-300">Imagen del comprobante (JPG, PNG o WEBP; máximo 5 MB)
-                    <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarComprobante($event)" class="mt-1 block w-full text-xs text-gray-300">
+                   <label class="block text-xs text-gray-300">Monto pagado (Bs.)
+                     <input type="number" min="0" step="0.01" [(ngModel)]="montoAnticipo" (ngModelChange)="porcentajeAnticipo = null" class="mt-1 w-full rounded-xl border border-gray-700 bg-black/60 p-3 text-white">
+                   </label>
+                   <label class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#FFD000] bg-[#FFD000]/10 p-5 text-center text-sm font-bold text-[#FFD000] hover:bg-[#FFD000]/20" (click)="$event.stopPropagation()">
+                     {{ archivoAnticipo ? 'Cambiar comprobante de pago' : 'Cargar comprobante de pago' }}
+                     <span class="mt-1 block text-xs font-normal text-gray-300">JPG, PNG o WEBP; máximo 5 MB</span>
+                     <input type="file" accept="image/jpeg,image/png,image/webp" (click)="$event.stopPropagation()" (change)="seleccionarComprobante($event)" class="sr-only">
                   </label>
-                  <button type="button" (click)="enviarComprobante()" [disabled]="anticipoEnviando()"
-                    class="rounded-xl bg-[#FFD000] px-5 py-3 text-sm font-bold text-black disabled:opacity-50">{{ anticipoEnviando() ? 'Enviando...' : 'Enviar comprobante' }}</button>
+                   @if (comprobantePreview(); as preview) {
+                     <div class="rounded-xl border border-gray-700 bg-black/40 p-3 text-center">
+                       <p class="mb-2 text-xs text-gray-300">Vista previa: {{ archivoAnticipo?.name }}</p>
+                       <img [src]="preview" alt="Vista previa del comprobante de pago" class="mx-auto max-h-64 rounded-lg object-contain">
+                     </div>
+                   }
+                   <button type="button" (click)="enviarComprobante()" [disabled]="anticipoEnviando() || !archivoAnticipo"
+                     class="w-full rounded-xl bg-[#FFD000] px-5 py-3 text-sm font-bold text-black disabled:opacity-50">{{ anticipoEnviando() ? 'Enviando...' : 'Enviar a verificación de pago' }}</button>
                 } @else {
                   <p class="text-sm text-amber-200">El QR todavía no está disponible. Contacta con Oficina para acordar el anticipo.</p>
                 }
@@ -669,15 +748,19 @@
 
           <!-- Acciones de Cotización Quoted -->
           @if (quote.status === 'quoted') {
+            @if (approvalStep() === 2) {
+              <button (click)="volverARevisionCotizacion()" type="button" class="rounded-xl border border-gray-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-200">Volver a detalles</button>
+            } @else {
             <button (click)="rejectQuote(quote)" [disabled]="isActionLoading()" type="button"
                     class="rounded-xl border border-red-500/40 px-4 py-2.5 text-xs sm:text-sm font-semibold text-red-300 transition hover:bg-red-500/10 disabled:opacity-50">
               Rechazar
             </button>
-            <button (click)="openApprovalModal(quote)" [disabled]="isActionLoading()" type="button"
+            <button (click)="continuarAlPago()" [disabled]="isActionLoading()" type="button"
                     class="rounded-xl bg-[#FFD000] px-5 py-2.5 text-xs sm:text-sm font-bold text-black transition hover:bg-[#ffdc40] disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-[#FFD000]/20">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-              Aprobar Cotización
+               Confirmar y continuar al pago
             </button>
+            }
           } @else {
             <button (click)="closeQuoteDetail()" type="button"
                     class="rounded-xl bg-gray-800 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-gray-700">
@@ -688,7 +771,18 @@
       </div>
 
     </div>
-  </div>
+  </main>
+} @else if (view() === 'quote-detail') {
+  <main class="min-h-screen bg-[#080808] px-4 pb-12 pt-28 text-white sm:px-6">
+    <div class="mx-auto max-w-3xl rounded-3xl border border-gray-800 bg-[#0d0d10] p-8 text-center">
+      @if (detailLoading()) {
+        <p class="text-gray-300">Cargando cotización...</p>
+      } @else {
+        <p class="text-red-200">{{ detailError() || 'No se encontró la cotización.' }}</p>
+        <a routerLink="/portal/cotizaciones" class="mt-5 inline-block rounded-xl bg-[#FFD000] px-5 py-2.5 font-bold text-black">Volver a mis cotizaciones</a>
+      }
+    </div>
+  </main>
 }
 
 <!-- ======================================================== -->
@@ -797,18 +891,12 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3">
                   <div>
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Descripción o especificación técnica</label>
                     <input type="text" [(ngModel)]="item.descripcion" [name]="'createDesc_' + $index"
                            placeholder="Ej: Letras volumétricas acrílicas con retroiluminación LED blanco cálido"
                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-xs text-white placeholder-gray-600 focus:border-[#FFD000] focus:outline-none transition" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Material o acabado sugerido (opcional)</label>
-                    <input type="text" [(ngModel)]="item.material" [name]="'createMat_' + $index"
-                            placeholder="Ej: Acrílico 3mm, Alucobond, Lona banner, Vinil..."
-                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-xs text-white placeholder-gray-600 focus:border-[#FFD000] focus:outline-none transition" />
                   </div>
                 </div>
 
@@ -984,18 +1072,12 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3">
                   <div>
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Descripción o especificación técnica</label>
                     <input type="text" [(ngModel)]="item.descripcion" [name]="'editDesc_' + $index"
                            placeholder="Ej: Medidas exteriores, grosor acrílico, luz LED"
                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-xs text-white placeholder-gray-600 focus:border-[#FFD000] focus:outline-none transition" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Material o acabado sugerido (opcional)</label>
-                    <input type="text" [(ngModel)]="item.material" [name]="'editMat_' + $index"
-                            placeholder="Ej: Acrílico 3mm, Alucobond, Lona banner..."
-                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-xs text-white placeholder-gray-600 focus:border-[#FFD000] focus:outline-none transition" />
                   </div>
                 </div>
 
@@ -1068,87 +1150,6 @@
           </button>
         </div>
       </form>
-
-    </div>
-  </div>
-}
-
-<!-- ======================================================== -->
-<!-- MODAL DE CONFIRMACIÓN DE APROBACIÓN DE COTIZACIÓN        -->
-<!-- ======================================================== -->
-@if (isApprovalModalOpen() && approvingQuote()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
-       role="dialog" aria-modal="true">
-    <div class="relative w-full max-w-lg rounded-3xl border border-[#FFD000]/40 bg-[#121212] p-5 sm:p-7 shadow-2xl text-white my-auto animate-in fade-in zoom-in-95 duration-200">
-
-      <!-- Encabezado con icono llamativo -->
-      <div class="flex items-start justify-between gap-4 pb-4 border-b border-gray-800">
-        <div class="flex items-center gap-3">
-          <div class="h-12 w-12 rounded-2xl bg-[#FFD000]/15 border border-[#FFD000]/30 flex items-center justify-center text-[#FFD000] shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Confirmar Aprobación</h2>
-            <p class="text-xs text-gray-400">Cotización formal {{ approvingQuote()?.id }}</p>
-          </div>
-        </div>
-        <button type="button" (click)="closeApprovalModal()" [disabled]="isActionLoading()"
-                class="rounded-xl p-1.5 text-gray-400 transition hover:bg-gray-800 hover:text-white disabled:opacity-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Resumen del proyecto -->
-      <div class="my-5 space-y-4">
-        <div class="rounded-2xl border border-gray-800 bg-black/50 p-4 space-y-3">
-          <div class="flex justify-between items-center text-xs">
-            <span class="text-gray-400">Proyecto:</span>
-            <span class="font-semibold text-white truncate max-w-[200px]">{{ approvingQuote()?.title }}</span>
-          </div>
-          <div class="flex justify-between items-center text-xs">
-            <span class="text-gray-400">Servicio Principal:</span>
-            <span class="font-semibold text-gray-300">{{ approvingQuote()?.service }}</span>
-          </div>
-          @if (approvingQuote()?.items && approvingQuote()!.items.length > 0) {
-            <div class="flex justify-between items-center text-xs">
-              <span class="text-gray-400">Trabajos Incluidos:</span>
-              <span class="font-semibold text-gray-300">{{ approvingQuote()!.items.length }} {{ approvingQuote()!.items.length === 1 ? 'trabajo' : 'trabajos' }}</span>
-            </div>
-          }
-          <div class="pt-2 border-t border-gray-800 flex justify-between items-center">
-            <span class="text-sm font-bold text-gray-200">Monto Total Presupuestado:</span>
-            <span class="text-lg font-extrabold text-[#FFD000]">Bs. {{ approvingQuote()?.estimatedTotal || '0.00' }}</span>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-[#FFD000]/20 bg-[#FFD000]/10 p-4 text-xs text-amber-200/90 leading-relaxed flex items-start gap-3">
-          <span class="text-lg">📋</span>
-          <div>
-            <p class="font-semibold text-[#FFD000] mb-0.5">Compromiso y Procedimiento</p>
-            <p class="text-gray-300">
-              Al aceptar esta cotización, confirmas las medidas, especificaciones y costos. Después podrás enviar el comprobante del anticipo. Oficina verificará el abono antes de crear el pedido y autorizar la producción.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer de acciones -->
-      <div class="pt-4 border-t border-gray-800 flex items-center justify-end gap-3">
-        <button type="button" (click)="closeApprovalModal()" [disabled]="isActionLoading()"
-                class="rounded-xl bg-gray-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-gray-700 disabled:opacity-50">
-          Cancelar
-        </button>
-        <button type="button" (click)="confirmApproveQuote()" [disabled]="isActionLoading()"
-                class="rounded-xl bg-[#FFD000] px-5 py-2.5 text-xs sm:text-sm font-bold text-black transition hover:bg-[#ffdc40] disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-[#FFD000]/20">
-          @if (isActionLoading()) {
-            <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent"></span>
-          }
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-          Confirmar y Aprobar Cotización
-        </button>
-      </div>
 
     </div>
   </div>
