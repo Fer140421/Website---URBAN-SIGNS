@@ -10,8 +10,10 @@ export interface FormTrabajoItem {
   idTrabajo?: number;
   servicio: string;
   cantidad: number;
-  base: number;
-  altura: number;
+  base: number | null;
+  altura: number | null;
+  unidadBase: 'm' | 'cm';
+  unidadAltura: 'm' | 'cm';
   descripcion: string;
   file?: File | null;
   imagePreview?: string | null;
@@ -42,10 +44,12 @@ export class PagesCotizaciones implements OnInit {
   trabajos: FormTrabajoItem[] = [
     {
       idTrabajo: undefined,
-      servicio: 'Letreros luminosos',
+      servicio: '',
       cantidad: 1,
-      base: 2.0,
-      altura: 1.0,
+      base: null,
+      altura: null,
+      unidadBase: 'm',
+      unidadAltura: 'm',
       descripcion: '',
       file: null,
       imagePreview: null,
@@ -54,13 +58,7 @@ export class PagesCotizaciones implements OnInit {
   ];
 
   catalogoServicios: PublicService[] = [];
-  serviciosDisponibles: string[] = [
-    'Letreros luminosos',
-    'Impresión digital',
-    'Rotulación vehicular',
-    'Señalización',
-    'BTL y eventos'
-  ];
+  serviciosDisponibles: string[] = [];
 
   ngOnInit(): void {
     this.auth.restoreSession().subscribe();
@@ -68,10 +66,9 @@ export class PagesCotizaciones implements OnInit {
     // Cargar servicios dinámicos del catálogo
     this.portal.getPublicServices().subscribe({
       next: (servicios) => {
-        if (servicios && servicios.length > 0) {
-          this.catalogoServicios = servicios;
-          const nombres = servicios.map(s => s.nombre);
-          this.serviciosDisponibles = nombres;
+        this.catalogoServicios = servicios || [];
+        this.serviciosDisponibles = (servicios || []).map(s => s.nombre);
+        if (this.serviciosDisponibles.length > 0) {
 
           // Asignar idTrabajo al primer trabajo si coincide
           this.vincularIdsTrabajo();
@@ -83,14 +80,11 @@ export class PagesCotizaciones implements OnInit {
     this.route.queryParams.subscribe(params => {
       if (params['servicio']) {
         const servParam = params['servicio'];
-        if (this.trabajos.length > 0) {
+        if (this.trabajos.length > 0 && this.serviciosDisponibles.includes(servParam)) {
           this.trabajos[0].servicio = servParam;
         }
         if (!this.form.title) {
           this.form.title = `Cotización de ${servParam}`;
-        }
-        if (!this.serviciosDisponibles.includes(servParam)) {
-          this.serviciosDisponibles.unshift(servParam);
         }
         this.vincularIdsTrabajo();
       }
@@ -98,13 +92,14 @@ export class PagesCotizaciones implements OnInit {
   }
 
   agregarTrabajo(): void {
-    const primerServicio = this.serviciosDisponibles[0] || 'Letreros luminosos';
     const item: FormTrabajoItem = {
-      idTrabajo: this.buscarIdPorNombre(primerServicio),
-      servicio: primerServicio,
+      idTrabajo: undefined,
+      servicio: '',
       cantidad: 1,
-      base: 1.5,
-      altura: 1.0,
+      base: null,
+      altura: null,
+      unidadBase: 'm',
+      unidadAltura: 'm',
       descripcion: '',
       file: null,
       imagePreview: null,
@@ -126,7 +121,9 @@ export class PagesCotizaciones implements OnInit {
   calcularArea(trabajo: FormTrabajoItem): number {
     const b = Number(trabajo.base) || 0;
     const h = Number(trabajo.altura) || 0;
-    return Number((b * h).toFixed(2));
+    const baseM = b / (trabajo.unidadBase === 'cm' ? 100 : 1);
+    const alturaM = h / (trabajo.unidadAltura === 'cm' ? 100 : 1);
+    return Number((baseM * alturaM).toFixed(4));
   }
 
   calcularAreaTotalGeneral(): number {
@@ -263,6 +260,8 @@ export class PagesCotizaciones implements OnInit {
         cantidad: Number(t.cantidad) || 1,
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
+        unidadBase: t.unidadBase || 'm',
+        unidadAltura: t.unidadAltura || 'm',
         descripcion: t.descripcion || '',
         file: t.file
       }))

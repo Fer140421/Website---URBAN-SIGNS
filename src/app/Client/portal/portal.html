@@ -858,6 +858,7 @@
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Tipo de Servicio / Trabajo</label>
                     <select [(ngModel)]="item.servicio" [name]="'createService_' + $index" (change)="onServiceChange(item)"
                             class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white focus:border-[#FFD000] focus:outline-none transition">
+                      <option value="" disabled>Selecciona un servicio</option>
                       @for (srv of serviciosNombres(); track srv) {
                         <option [value]="srv">{{ srv }}</option>
                       }
@@ -870,23 +871,29 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Base (metros)</label>
-                    <input type="number" step="0.01" min="0.1" [(ngModel)]="item.base" [name]="'createBase_' + $index"
-                           placeholder="Ej: 2.50"
+                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Base</label>
+                    <select [(ngModel)]="item.unidadBase" [name]="'createBaseUnit_' + $index" class="mb-2 w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white">
+                      <option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option>
+                    </select>
+                    <input type="number" [step]="item.unidadBase === 'cm' ? '1' : '0.01'" [min]="item.unidadBase === 'cm' ? 1 : 0.01" [(ngModel)]="item.base" [name]="'createBase_' + $index"
+                           [placeholder]="item.unidadBase === 'cm' ? 'Ej: 50' : 'Ej: 0.50'"
                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white font-mono focus:border-[#FFD000] focus:outline-none transition" />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Altura (metros)</label>
-                    <input type="number" step="0.01" min="0.1" [(ngModel)]="item.altura" [name]="'createAlt_' + $index"
-                           placeholder="Ej: 1.20"
+                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Altura</label>
+                    <select [(ngModel)]="item.unidadAltura" [name]="'createHeightUnit_' + $index" class="mb-2 w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white">
+                      <option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option>
+                    </select>
+                    <input type="number" [step]="item.unidadAltura === 'cm' ? '1' : '0.01'" [min]="item.unidadAltura === 'cm' ? 1 : 0.01" [(ngModel)]="item.altura" [name]="'createAlt_' + $index"
+                           [placeholder]="item.unidadAltura === 'cm' ? 'Ej: 120' : 'Ej: 1.20'"
                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white font-mono focus:border-[#FFD000] focus:outline-none transition" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Área calculada</label>
                     <div class="rounded-xl border border-gray-800/80 bg-black/40 px-3 py-2 text-sm text-[#FFD000] font-mono text-center">
-                      {{ (item.base && item.altura ? ((item.base * item.altura * (item.cantidad || 1)).toFixed(2) + ' m²') : '0.00 m²') }}
+                      {{ (calcularAreaM2(item) * (item.cantidad || 1)).toFixed(2) }} m²
                     </div>
                   </div>
                 </div>
@@ -1041,6 +1048,7 @@
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Tipo de Servicio / Trabajo</label>
                     <select [(ngModel)]="item.servicio" [name]="'editService_' + $index" (change)="onServiceChange(item)"
                             class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white focus:border-[#FFD000] focus:outline-none transition">
+                      <option value="" disabled>Selecciona un servicio</option>
                       @for (srv of serviciosNombres(); track srv) {
                         <option [value]="srv">{{ srv }}</option>
                       }
@@ -1053,21 +1061,27 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
                   <div>
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Base (metros)</label>
-                    <input type="number" step="0.01" min="0.1" [(ngModel)]="item.base" [name]="'editBase_' + $index"
+                    <select [(ngModel)]="item.unidadBase" [name]="'editBaseUnit_' + $index" class="mb-2 w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white">
+                      <option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option>
+                    </select>
+                    <input type="number" [step]="item.unidadBase === 'cm' ? '1' : '0.01'" [min]="item.unidadBase === 'cm' ? 1 : 0.01" [(ngModel)]="item.base" [name]="'editBase_' + $index"
                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white font-mono focus:border-[#FFD000] focus:outline-none transition" />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Altura (metros)</label>
-                    <input type="number" step="0.01" min="0.1" [(ngModel)]="item.altura" [name]="'editAlt_' + $index"
+                    <label class="block text-[11px] font-semibold text-gray-400 mb-1">Altura</label>
+                    <select [(ngModel)]="item.unidadAltura" [name]="'editHeightUnit_' + $index" class="mb-2 w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white">
+                      <option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option>
+                    </select>
+                    <input type="number" [step]="item.unidadAltura === 'cm' ? '1' : '0.01'" [min]="item.unidadAltura === 'cm' ? 1 : 0.01" [(ngModel)]="item.altura" [name]="'editAlt_' + $index"
                            class="w-full rounded-xl border border-gray-800 bg-black/80 px-3 py-2 text-sm text-white font-mono focus:border-[#FFD000] focus:outline-none transition" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold text-gray-400 mb-1">Área calculada</label>
                     <div class="rounded-xl border border-gray-800/80 bg-black/40 px-3 py-2 text-sm text-[#FFD000] font-mono text-center">
-                      {{ (item.base && item.altura ? ((item.base * item.altura * (item.cantidad || 1)).toFixed(2) + ' m²') : '0.00 m²') }}
+                      {{ (calcularAreaM2(item) * (item.cantidad || 1)).toFixed(2) }} m²
                     </div>
                   </div>
                 </div>

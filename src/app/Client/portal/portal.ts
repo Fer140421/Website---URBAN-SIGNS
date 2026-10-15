@@ -13,8 +13,10 @@ export interface FormTrabajoItem {
   idTrabajo?: number;
   servicio: string;
   cantidad: number;
-  base: number;
-  altura: number;
+  base: number | null;
+  altura: number | null;
+  unidadBase: 'm' | 'cm';
+  unidadAltura: 'm' | 'cm';
   descripcion: string;
   material?: string;
   file?: File | null;
@@ -40,13 +42,7 @@ export class Portal implements OnInit, OnDestroy {
 
   // Catálogo de servicios dinámicos
   readonly catalogoServicios = signal<PublicService[]>([]);
-  readonly serviciosNombres = signal<string[]>([
-    'Letreros luminosos',
-    'Impresión digital',
-    'Rotulación vehicular',
-    'Señalización',
-    'BTL y eventos'
-  ]);
+  readonly serviciosNombres = signal<string[]>([]);
 
   // Filtros de búsqueda
   readonly searchQuery = signal<string>('');
@@ -169,6 +165,7 @@ export class Portal implements OnInit, OnDestroy {
   editImagePreview: string | null = null;
 
   ngOnInit(): void {
+    this.serviciosNombres.set([]);
     this.cargarCatalogo();
 
     this.routeSub = this.route.data.subscribe(data => {
@@ -309,17 +306,14 @@ export class Portal implements OnInit, OnDestroy {
   // ==========================================
   openCreateModal(): void {
     this.createForm = { title: '', notes: '' };
-    const primerServicio = this.serviciosNombres()[0] || 'Letreros luminosos';
-    const catalogo = this.catalogoServicios();
-    const idSrv = catalogo.length > 0 ? catalogo[0].idTrabajo : undefined;
-
     this.createTrabajos.set([
       {
-        idTrabajo: idSrv,
-        servicio: primerServicio,
+        servicio: '',
         cantidad: 1,
-        base: 2.0,
-        altura: 1.0,
+        base: null,
+        altura: null,
+        unidadBase: 'm',
+        unidadAltura: 'm',
         descripcion: '',
         material: ''
       }
@@ -338,18 +332,15 @@ export class Portal implements OnInit, OnDestroy {
   }
 
   addCreateTrabajo(): void {
-    const primerServicio = this.serviciosNombres()[0] || 'Letreros luminosos';
-    const catalogo = this.catalogoServicios();
-    const idSrv = catalogo.length > 0 ? catalogo[0].idTrabajo : undefined;
-
     this.createTrabajos.update(items => [
       ...items,
       {
-        idTrabajo: idSrv,
-        servicio: primerServicio,
+        servicio: '',
         cantidad: 1,
-        base: 1.5,
-        altura: 1.0,
+        base: null,
+        altura: null,
+        unidadBase: 'm',
+        unidadAltura: 'm',
         descripcion: '',
         material: ''
       }
@@ -365,6 +356,8 @@ export class Portal implements OnInit, OnDestroy {
     const srv = this.catalogoServicios().find(s => s.nombre.toLowerCase() === item.servicio.toLowerCase());
     if (srv) {
       item.idTrabajo = srv.idTrabajo;
+    } else {
+      item.idTrabajo = undefined;
     }
   }
 
@@ -444,6 +437,14 @@ export class Portal implements OnInit, OnDestroy {
     }
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
+      if (!it.idTrabajo || !it.servicio) {
+        this.createError.set(`Selecciona un servicio válido para el Trabajo #${i + 1}.`);
+        return;
+      }
+      if (!it.idTrabajo || !it.servicio) {
+        this.editError.set(`Selecciona un servicio válido para el Trabajo #${i + 1}.`);
+        return;
+      }
       if (!it.base || it.base <= 0 || !it.altura || it.altura <= 0) {
         this.createError.set(`Ingresa medidas de base y altura válidas para el Trabajo #${i + 1}.`);
         return;
@@ -465,6 +466,8 @@ export class Portal implements OnInit, OnDestroy {
         cantidad: Number(t.cantidad) || 1,
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
+        unidadBase: t.unidadBase,
+        unidadAltura: t.unidadAltura,
         descripcion: t.descripcion || '',
         material: '',
         file: t.file,
@@ -501,10 +504,12 @@ export class Portal implements OnInit, OnDestroy {
     if (quote.items && quote.items.length > 0) {
       this.editTrabajos.set(quote.items.map(it => ({
         idTrabajo: it.idTrabajo,
-        servicio: it.service || 'Letreros luminosos',
+        servicio: it.service || '',
         cantidad: it.quantity || 1,
-        base: it.base || 1.0,
-        altura: it.altura || 1.0,
+        base: it.base ?? null,
+        altura: it.altura ?? null,
+        unidadBase: it.unidadBase || 'm',
+        unidadAltura: it.unidadAltura || 'm',
         descripcion: it.description || '',
         material: it.material || '',
         archivoReferencia: it.referenceImage,
@@ -512,13 +517,14 @@ export class Portal implements OnInit, OnDestroy {
         file: null
       })));
     } else {
-      const primerServicio = this.serviciosNombres()[0] || 'Letreros luminosos';
       this.editTrabajos.set([
         {
-          servicio: primerServicio,
+          servicio: '',
           cantidad: 1,
-          base: 2.0,
-          altura: 1.0,
+          base: null,
+          altura: null,
+          unidadBase: 'm',
+          unidadAltura: 'm',
           descripcion: '',
           material: ''
         }
@@ -540,18 +546,15 @@ export class Portal implements OnInit, OnDestroy {
   }
 
   addEditTrabajo(): void {
-    const primerServicio = this.serviciosNombres()[0] || 'Letreros luminosos';
-    const catalogo = this.catalogoServicios();
-    const idSrv = catalogo.length > 0 ? catalogo[0].idTrabajo : undefined;
-
     this.editTrabajos.update(items => [
       ...items,
       {
-        idTrabajo: idSrv,
-        servicio: primerServicio,
+        servicio: '',
         cantidad: 1,
-        base: 1.5,
-        altura: 1.0,
+        base: null,
+        altura: null,
+        unidadBase: 'm',
+        unidadAltura: 'm',
         descripcion: '',
         material: ''
       }
@@ -646,6 +649,8 @@ export class Portal implements OnInit, OnDestroy {
         cantidad: Number(t.cantidad) || 1,
         base: Number(t.base) || 0,
         altura: Number(t.altura) || 0,
+        unidadBase: t.unidadBase,
+        unidadAltura: t.unidadAltura,
         descripcion: t.descripcion || '',
         material: '',
         file: t.file,
@@ -905,8 +910,14 @@ export class Portal implements OnInit, OnDestroy {
   }
 
   calculateTotalArea(items: FormTrabajoItem[]): string {
-    const total = items.reduce((acc, it) => acc + ((it.base || 0) * (it.altura || 0) * (it.cantidad || 1)), 0);
+    const total = items.reduce((acc, it) => acc + this.calcularAreaM2(it) * (it.cantidad || 1), 0);
     return total.toFixed(2);
+  }
+
+  calcularAreaM2(item: FormTrabajoItem): number {
+    const base = Number(item.base || 0) / (item.unidadBase === 'cm' ? 100 : 1);
+    const altura = Number(item.altura || 0) / (item.unidadAltura === 'cm' ? 100 : 1);
+    return base * altura;
   }
 
   logout(): void {

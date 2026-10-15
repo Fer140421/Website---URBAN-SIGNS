@@ -155,6 +155,8 @@ export class PortalDataService {
         cantidad: item.quantity || 1,
         base: item.base || 0,
         altura: item.altura || 0,
+        unidadBase: item.unidadBase || 'm',
+        unidadAltura: item.unidadAltura || 'm',
         descripcion: item.description || '',
         material: item.material || '',
         archivoReferencia: item.referenceImage
@@ -168,6 +170,8 @@ export class PortalDataService {
       cantidad: t.cantidad,
       base: t.base,
       altura: t.altura,
+      unidadBase: t.unidadBase,
+      unidadAltura: t.unidadAltura,
       descripcion: t.descripcion,
       material: t.material,
       archivoReferencia: t.archivoReferencia
@@ -177,7 +181,10 @@ export class PortalDataService {
       payload.title ? `Proyecto: ${payload.title}` : '',
       payload.service ? `Servicio principal: ${payload.service}.` : '',
       ...cleanTrabajos.map(t => {
-        const dims = (t.base && t.altura) ? `${t.base}m × ${t.altura}m (${(t.base * t.altura).toFixed(2)} m²)` : '';
+        const baseM = Number(t.base || 0) / (t.unidadBase === 'cm' ? 100 : 1);
+        const alturaM = Number(t.altura || 0) / (t.unidadAltura === 'cm' ? 100 : 1);
+        const dims = (t.base && t.altura)
+          ? `${t.base}${t.unidadBase} × ${t.altura}${t.unidadAltura} (${(baseM * alturaM).toFixed(2)} m²)` : '';
         const mat = t.material ? ` (Material: ${t.material})` : '';
         return `${t.cantidad} × ${t.servicio}${dims ? ` [${dims}]` : ''}${mat}${t.descripcion ? ` - ${t.descripcion}` : ''}`;
       }),
@@ -225,9 +232,12 @@ export class PortalDataService {
         description: item.descripcion || '',
         material: item.material || '',
         quantity: item.cantidad ?? 1,
-        dimensions: (item.base != null && item.altura != null) ? `${item.base}m × ${item.altura}m` : undefined,
+        dimensions: (item.base != null && item.altura != null)
+          ? `${item.base}${item.unidadBase || item.unidadMedida || 'm'} × ${item.altura}${item.unidadAltura || item.unidadMedida || 'm'}` : undefined,
         base: item.base,
         altura: item.altura,
+        unidadBase: (item.unidadBase || item.unidadMedida || 'm') as 'm' | 'cm',
+        unidadAltura: (item.unidadAltura || item.unidadMedida || 'm') as 'm' | 'cm',
         areaTotal: item.areaTotal,
         unitPrice: item.costoUnitario,
         subtotal: item.subtotal,
@@ -266,6 +276,9 @@ interface PortalCotizacionItemDto {
   cantidad?: number;
   base?: number;
   altura?: number;
+  unidadMedida?: string;
+  unidadBase?: 'm' | 'cm';
+  unidadAltura?: 'm' | 'cm';
   areaTotal?: number;
   costoUnitario?: number;
   subtotal?: number;

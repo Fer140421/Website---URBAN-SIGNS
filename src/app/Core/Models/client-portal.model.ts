@@ -20,6 +20,8 @@ export interface QuoteItem {
   dimensions?: string;
   base?: number;
   altura?: number;
+  unidadBase?: 'm' | 'cm';
+  unidadAltura?: 'm' | 'cm';
   areaTotal?: number;
   unitPrice?: number;
   subtotal?: number;
@@ -30,8 +32,10 @@ export interface CreateQuoteTrabajoPayload {
   idTrabajo?: number;
   servicio: string;
   cantidad: number;
-  base: number;
-  altura: number;
+  base: number | null;
+  altura: number | null;
+  unidadBase: 'm' | 'cm';
+  unidadAltura: 'm' | 'cm';
   descripcion?: string;
   material?: string;
   file?: File | null;
