@@ -1,9 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+﻿import { TestBed } from '@angular/core/testing';
+import { HTTP_TEST_PROVIDERS } from '../testing/test-providers';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [...HTTP_TEST_PROVIDERS],
       imports: [App],
     }).compileComponents();
   });
@@ -18,6 +20,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, LANDING-PAGE-US');
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });
